@@ -453,6 +453,8 @@ class _DigitalProductDetailsState extends State<DigitalProductDetails>
   }
 
   onPressShare(context) {
+    bool _copyInProgress = false;
+    bool _shareInProgress = false;
     return showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -487,22 +489,21 @@ class _DigitalProductDetailsState extends State<DigitalProductDetails>
                             AppLocalizations.of(context)!.copy_product_link_ucf,
                             style: TextStyle(color: MyTheme.medium_grey),
                           ),
-                          onPressed: () {
+                          onPressed: () async {
+                            if (_copyInProgress) return;
+                            _copyInProgress = true;
                             onCopyTap(setState);
-                            Clipboard.setData(
+                            await Clipboard.setData(
                               ClipboardData(text: _productDetails!.link ?? ""),
                             );
-                            Clipboard.setData(
-                              ClipboardData(text: _productDetails!.link!),
-                            ).then((_) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text("Copied to clipboard"),
-                                  behavior: SnackBarBehavior.floating,
-                                  duration: Duration(milliseconds: 300),
-                                ),
-                              );
-                            });
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Copied to clipboard"),
+                                behavior: SnackBarBehavior.floating,
+                                duration: Duration(milliseconds: 300),
+                              ),
+                            );
+                            _copyInProgress = false;
                           },
                         ),
                       ),
@@ -523,17 +524,20 @@ class _DigitalProductDetailsState extends State<DigitalProductDetails>
                         child: Btn.minWidthFixHeight(
                           minWidth: 75,
                           height: 26,
-                          color: Colors.blue,
+                          color: MyTheme.splash_screen_color,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8.0),
                             side: BorderSide(color: Colors.black, width: 1.0),
                           ),
                           child: Text(
                             AppLocalizations.of(context)!.share_options_ucf,
-                            style: TextStyle(color: Colors.white),
+                            style: TextStyle(color: Colors.black),
                           ),
-                          onPressed: () {
-                            Share.share(_productDetails!.link!);
+                          onPressed: () async {
+                            if (_shareInProgress) return;
+                            _shareInProgress = true;
+                            await Share.share(_productDetails!.link!);
+                            _shareInProgress = false;
                           },
                         ),
                       ),

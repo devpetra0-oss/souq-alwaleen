@@ -48,6 +48,7 @@ class OrderDetails extends StatefulWidget {
   _OrderDetailsState createState() => _OrderDetailsState();
 }
 
+@pragma('vm:entry-point')
 class _OrderDetailsState extends State<OrderDetails> {
   final ScrollController _mainScrollController = ScrollController();
   final _steps = [
@@ -216,7 +217,7 @@ class _OrderDetailsState extends State<OrderDetails> {
     if (response.successMsgs!.isNotEmpty) {
       success = Text(
         response.successMsgs?.join("\n") ?? "",
-        style: TextStyle(fontSize: 14, color: MyTheme.green_light),
+        style: TextStyle(fontSize: 14, color: Colors.black),
       );
     }
     if (response.failedMsgs!.isNotEmpty) {
@@ -866,7 +867,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                         Text(
                           convertPrice(_orderDetails!.grand_total!),
                           style: TextStyle(
-                            color: MyTheme.accent_color,
+                            color: Colors.black,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
@@ -1210,7 +1211,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                   Text(
                     _orderDetails!.code!,
                     style: TextStyle(
-                      color: MyTheme.accent_color,
+                      color: Colors.black,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1410,7 +1411,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                       Text(
                         convertPrice(_orderDetails!.grand_total!),
                         style: TextStyle(
-                          color: MyTheme.accent_color,
+                          color: Colors.black,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -1423,30 +1424,24 @@ class _OrderDetailsState extends State<OrderDetails> {
                         onPressed: () {
                           _onPressReorder(_orderDetails!.id);
                         },
-                        child: Container(
-                          padding: EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: MyTheme.golden),
-                            color: MyTheme.splash_screen_color,
-                          ),
+
                           child: Row(
                             children: [
                               Icon(
                                 Icons.refresh,
-                                color: Colors.black,
+                                color: MyTheme.splash_screen_color,
                                 size: 16,
                               ),
                               Text(
                                 LangText(context).local.re_order_ucf,
                                 style: TextStyle(
-                                  color: Colors.black,
+                                  color: MyTheme.splash_screen_color,
                                   fontSize: 14,
                                 ),
                               ),
                             ],
                           ),
-                        ),
+
                       ),
                       SizedBox(height: 8),
                       Btn.basic(
@@ -1456,33 +1451,23 @@ class _OrderDetailsState extends State<OrderDetails> {
                         onPressed: () {
                           _downloadInvoice(_orderDetails!.id);
                         },
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: MyTheme.accent_color),
-                            color: MyTheme.accent_color,
-                          ),
-                          child: Row(
+                        child: Row(
                             children: [
                               Icon(
                                 Icons.file_download_outlined,
-                                color: Colors.black,
+                                color: MyTheme.splash_screen_color,
                                 size: 16,
                               ),
                               Text(
                                 LangText(context).local.invoice_ucf,
                                 style: TextStyle(
-                                  color: Colors.black,
+                                  color: MyTheme.splash_screen_color,
                                   fontSize: 14,
                                 ),
                               ),
                             ],
                           ),
-                        ),
+
                       ),
                     ],
                   ),
@@ -1514,7 +1499,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                 ),
                 padding: EdgeInsets.symmetric(vertical: 10),
                 minWidth: DeviceInfo(context).width,
-                color: MyTheme.accent_color,
+                color: MyTheme.splash_screen_color,
                 onPressed: () {
                   // _showCancelDialog(_orderDetails!.id);
                   _make_re_payment(_orderDetails!.grand_total);
@@ -1579,7 +1564,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                   Text(
                     convertPrice(_orderedItemList[index].price),
                     style: TextStyle(
-                      color: MyTheme.accent_color,
+                      color:Colors.black,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),

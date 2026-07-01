@@ -997,7 +997,7 @@ class _FilterState extends State<Filter> {
                       },
                       child: Text(
                         AppLocalizations.of(context)!.clear_all_capital,
-                        style: TextStyle(color: Colors.white),
+                        style: TextStyle(color: Colors.black),
                       ),
                     ),
                     ElevatedButton(
@@ -1019,6 +1019,7 @@ class _FilterState extends State<Filter> {
 
                         if (apply) {
                           _applyProductFilter();
+                          Navigator.pop(context);
                         }
                       },
                       child: Text(

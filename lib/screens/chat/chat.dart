@@ -611,8 +611,8 @@ class _ChatState extends State<Chat> {
                 fontSize: 8,
                 color:
                     (_list[index].sendType == "customer"
-                        ? MyTheme.light_grey
-                        : const Color(0xff707070)),
+                        ? Colors.black
+                        :  Color(0xff707070)),
               ),
             ),
           ),
@@ -624,8 +624,8 @@ class _ChatState extends State<Chat> {
                 fontSize: 12,
                 color:
                     (_list[index].sendType == "customer"
-                        ? MyTheme.white
-                        : Colors.black),
+                        ? Colors.black
+                        :  Color(0xff707070)),
               ),
             ),
           ),
@@ -684,10 +684,10 @@ class _ChatState extends State<Chat> {
                             onTapSendMessage();
                           }
                           : null,
-                  backgroundColor: MyTheme.accent_color,
+                  backgroundColor: MyTheme.splash_screen_color,
                   elevation: 0,
                   shape: const CircleBorder(),
-                  child: const Icon(Icons.send, color: Colors.white, size: 18),
+                  child: const Icon(Icons.send, color: Colors.black, size: 18),
                 ),
               ),
             ),

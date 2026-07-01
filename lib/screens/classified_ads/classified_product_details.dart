@@ -130,6 +130,7 @@ class _ClassifiedAdsDetailsState extends State<ClassifiedAdsDetails>
   }
 
   onPressShare(context) {
+    bool _shareInProgress = false;
     return showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -189,18 +190,20 @@ class _ClassifiedAdsDetailsState extends State<ClassifiedAdsDetails>
                         child: Btn.minWidthFixHeight(
                           minWidth: 75.0,
                           height: 26.0,
-                          color: Colors.blue,
+                          color: MyTheme.splash_screen_color,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8.0),
                             side: BorderSide(color: Colors.black, width: 1.0),
                           ),
                           child: Text(
                             AppLocalizations.of(context)!.share_options_ucf,
-                            style: TextStyle(color: Colors.white),
+                            style: TextStyle(color: Colors.black),
                           ),
-                          onPressed: () {
-                            // print("share links ${_productDetails!.link}");
-                            Share.share(_productDetails!.link!);
+                          onPressed: () async {
+                            if (_shareInProgress) return;
+                            _shareInProgress = true;
+                            await Share.share(_productDetails!.link!);
+                            _shareInProgress = false;
                           },
                         ),
                       ),
