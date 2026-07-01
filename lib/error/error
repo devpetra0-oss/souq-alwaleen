@@ -1,0 +1,46 @@
+: preferredRenderer: null
+D/zzcc    ( 8816): preferredRenderer: null
+I/Google Android Maps SDK( 8816): Google Play services package version: 262334035
+I/Google Android Maps SDK( 8816): Google Play services maps renderer version(maps_core): 260830202
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+I/PlatformViewsController( 8816): Hosting view in view hierarchy for platform view: 4
+I/PlatformViewsController( 8816): PlatformView is using SurfaceProducer backend
+D/BufferQueueConsumer( 8816): [](id:22700000000e,api:0,p:-1,c:8816) connect: controlledByApp=true
+D/NativeCustomFrequencyManager( 8816): [NativeCFMS] BpCustomFrequencyManager::BpCustomFrequencyManager()
+D/HWUI    ( 8816): CFMS:: SetUp Pid : 8816    Tid : 8900
+I/BLASTBufferQueue_Java( 8816): update, w= 1080 h= 2340 mName = VRI[MainActivity]@ff8b371 mNativeObject= 0xb4000079c03ef000 sc.mNativeObject= 0xb4000079c02f7080 format= -3 caller= android.view.ViewRootImpl.updateBlastSurfaceIfNeeded:3574 android.view.ViewRootImpl.relayoutWindow:11685 android.view.ViewRootImpl.performTraversals:4804 android.view.ViewRootImpl.doTraversal:3924 android.view.ViewRootImpl$TraversalRunnable.run:12903 android.view.Choreographer$CallbackRecord.run:1901
+I/VRI[MainActivity]@ff8b371( 8816): Relayout returned: old=(0,0,1080,2340) new=(0,0,1080,2340) relayoutAsync=true req=(1080,2340)0 dur=0 res=0x0 s={true 0xb4000079be358400} ch=false seqId=0
+I/VRI[MainActivity]@ff8b371( 8816): updateBoundsLayer: t=android.view.SurfaceControl$Transaction@c5cf816 sc=Surface(name=Bounds for - com.activeitzone.activeecommercecmsdemoapp/com.activeitzone.activeecommercecmsdemoapp.MainActivity@0)/@0xe308597 frame=1363
+I/VRI[MainActivity]@ff8b371( 8816): registerCallbackForPendingTransactions
+D/BufferQueueConsumer( 8816): [](id:22700000000f,api:0,p:-1,c:8816) connect: controlledByApp=true
+D/NativeCustomFrequencyManager( 8816): [NativeCFMS] BpCustomFrequencyManager::BpCustomFrequencyManager()
+D/BufferQueueConsumer( 8816): [](id:227000000010,api:0,p:-1,c:8816) connect: controlledByApp=true
+D/libMEOW ( 8816): meow new tls: 0xb4000079e4b36000
+D/libMEOW ( 8816): applied 0 plugin for [com.activeitzone.activeecommercecmsdemoapp].
+D/HWUI    ( 8816): CFMS:: SetUp Pid : 8816    Tid : 8900
+I/VRI[MainActivity]@ff8b371( 8816): mWNT: t=0xb400007875788c00 mBlastBufferQueue=0xb4000079c03ef000 fn= 1363 HdrRenderState mRenderHdrSdrRatio=1.0 caller= android.view.ViewRootImpl$10.onFrameDraw:6536 android.view.ViewRootImpl$4.onFrameDraw:2489 android.view.ThreadedRenderer$1.onFrameDraw:718
+D/BufferQueueConsumer( 8816): [ImageReader-1x1f22m7-8816-8](id:22700000000e,api:0,p:-1,c:8816) disconnect
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+W/ProxyAndroidLoggerBackend( 8816): Too many Flogger logs received before configuration. Dropping old logs.
+I/GoogleMapController( 8816): Installing custom TextureView driven invalidator.
+E/GoogleMapController( 8816): Cannot enable MyLocation layer as location permissions are not granted
+I/VRI[MainActivity]@ff8b371( 8816): call setFrameRateCategory for touch hint category=no preference, reason=boost timeout, vri=VRI[MainActivity]@ff8b371
