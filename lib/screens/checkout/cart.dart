@@ -135,34 +135,35 @@ class _CartState extends State<Cart> {
         child: Column(
           children: [
             Container(
-              height: 40,
+              height: 46,
               width: double.infinity,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(6.0),
+                borderRadius: BorderRadius.circular(14.0),
                 color: MyTheme.soft_accent_color,
               ),
               child: Row(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 18.0),
                     child: Text(
                       AppLocalizations.of(context)!.total_amount_ucf,
                       style: TextStyle(
                         color: Colors.black,
                         fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.1,
                       ),
                     ),
                   ),
                   const Spacer(),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 18.0),
                     child: Text(
                       cartProvider.cartTotalString,
                       style: const TextStyle(
                         color: Colors.black,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -174,20 +175,27 @@ class _CartState extends State<Cart> {
                 Padding(
                   padding: const EdgeInsets.only(top: 8.0),
                   child: Container(
-                    height: 58,
+                    height: 54,
                     width: (MediaQuery.of(context).size.width - 48),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      border: Border.all(color: MyTheme.accent_color, width: 1),
-                      borderRadius: app_language_rtl.$!
-                          ? BorderRadius.circular(6.0)
-                          : BorderRadius.circular(6.0),
+                      borderRadius: BorderRadius.circular(16.0),
+                      boxShadow: canProceed
+                          ? [
+                              BoxShadow(
+                                color: MyTheme.accent_color.withOpacity(0.24),
+                                blurRadius: 14,
+                                spreadRadius: 0.0,
+                                offset: const Offset(0.0, 6.0),
+                              ),
+                            ]
+                          : null,
                     ),
                     child: Btn.basic(
                       minWidth: MediaQuery.of(context).size.width,
                       color: canProceed ? Color(0xFFD1A76D) : Colors.grey,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6.0),
+                        borderRadius: BorderRadius.circular(16.0),
                       ),
                       child: Text(
                         AppLocalizations.of(context)!.proceed_to_shipping_ucf,
@@ -195,6 +203,7 @@ class _CartState extends State<Cart> {
                           color: Colors.black,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
+                          letterSpacing: 0.2,
                         ),
                       ),
                       onPressed: canProceed
@@ -244,15 +253,16 @@ class _CartState extends State<Cart> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.only(bottom: 14.0),
+                padding: const EdgeInsets.only(bottom: 16.0),
                 child: Row(
                   children: [
                     Text(
                       cartProvider.shopList[index].name,
                       style: TextStyle(
                         color: MyTheme.dark_font_grey,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                        letterSpacing: 0.1,
                       ),
                     ),
                     const Spacer(),
@@ -263,8 +273,8 @@ class _CartState extends State<Cart> {
                       ),
                       style: const TextStyle(
                         color: Colors.black,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
                       ),
                     ),
                   ],

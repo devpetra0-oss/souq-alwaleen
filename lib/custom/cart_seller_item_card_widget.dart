@@ -25,7 +25,15 @@ class CartSellerItemCardWidget extends StatelessWidget {
       height: 120,
       decoration: BoxDecoration(
           color: isOutOfStock ? Colors.grey.shade300 : Colors.white,
-          borderRadius: BorderRadius.circular(6)),
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 14,
+              spreadRadius: 0.0,
+              offset: const Offset(0.0, 4.0),
+            ),
+          ]),
       child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
@@ -37,7 +45,7 @@ class CartSellerItemCardWidget extends StatelessWidget {
                 children: [
                   ClipRRect(
                       borderRadius: const BorderRadius.horizontal(
-                          left: Radius.circular(6), right: Radius.zero),
+                          left: Radius.circular(14), right: Radius.zero),
                       child: CachedNetworkImage(
                         imageUrl: cartItem.productThumbnailImage ?? '',
                         fit: BoxFit.contain,
@@ -55,7 +63,7 @@ class CartSellerItemCardWidget extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: Colors.black.withOpacity(0.7),
                         borderRadius: const BorderRadius.horizontal(
-                            left: Radius.circular(6), right: Radius.zero),
+                            left: Radius.circular(14), right: Radius.zero),
                       ),
                       child: const Center(
                         child: Text(
@@ -74,7 +82,7 @@ class CartSellerItemCardWidget extends StatelessWidget {
             SizedBox(
               width: DeviceInfo(context).width! / 3,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                padding: const EdgeInsets.symmetric(horizontal: 14.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -86,10 +94,11 @@ class CartSellerItemCardWidget extends StatelessWidget {
                       style: const TextStyle(
                           color: Colors.black,
                           fontSize: 12,
-                          fontWeight: FontWeight.w400),
+                          fontWeight: FontWeight.w500,
+                          height: 1.3),
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(top: 23.0),
+                      padding: const EdgeInsets.only(top: 14.0),
                       child: Row(
                         children: [
                           Text(

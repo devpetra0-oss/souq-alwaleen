@@ -59,11 +59,6 @@ import 'single_banner/photo_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  await FlutterDownloader.initialize(
-    debug: false,
-    ignoreSsl: true,
-  );
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
@@ -262,7 +257,8 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     Future.microtask(() async {
-      // await Firebase.initializeApp();
+      await Firebase.initializeApp();
+      FlutterDownloader.initialize(debug: false, ignoreSsl: true);
       if (OtherConfig.USE_PUSH_NOTIFICATION) {
         PushNotificationService().initialise();
       }

@@ -2,10 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 class AIZImage {
-  static Widget basicImage(String url, {BoxFit fit = BoxFit.cover}) {
+  static Widget basicImage(
+    String url, {
+    BoxFit fit = BoxFit.cover,
+    int? memCacheWidth,
+    int? memCacheHeight,
+  }) {
     return CachedNetworkImage(
       fit: fit,
       imageUrl: url,
+      memCacheWidth: memCacheWidth,
+      memCacheHeight: memCacheHeight,
       progressIndicatorBuilder: (context, string, progress) {
         return Image.asset(
           "assets/placeholder_rectangle.png",
@@ -19,13 +26,21 @@ class AIZImage {
     );
   }
 
-  static Widget radiusImage(String? url, double radius,
-      {BoxFit fit = BoxFit.cover, bool isShadow = true}) {
+  static Widget radiusImage(
+    String? url,
+    double radius, {
+    BoxFit fit = BoxFit.cover,
+    bool isShadow = true,
+    int? memCacheWidth,
+    int? memCacheHeight,
+  }) {
     return Container(
       decoration: BoxDecoration(
           image: DecorationImage(
               image: CachedNetworkImageProvider(
                 url ?? "",
+                maxWidth: memCacheWidth,
+                maxHeight: memCacheHeight,
               ),
               fit: fit,
               onError: (obj, e) {

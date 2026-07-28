@@ -25,10 +25,12 @@ class _IndexState extends State<Index> {
     });
     AddonsHelper().setAddonsData();
     BusinessSettingHelper().setBusinessSettingData();
-    await app_language.load();
-    await app_mobile_language.load();
-    await app_language_rtl.load();
-    await system_currency.load();
+    await Future.wait([
+      app_language.load(),
+      app_mobile_language.load(),
+      app_language_rtl.load(),
+      system_currency.load(),
+    ]);
     Provider.of<CurrencyPresenter>(context, listen: false).fetchListData();
 
     // print("new splash screen ${app_mobile_language.$}");

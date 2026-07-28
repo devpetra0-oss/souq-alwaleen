@@ -63,6 +63,8 @@ class ProductCardBlack extends StatelessWidget {
                       child: CachedNetworkImage(
                         imageUrl: image ?? '',
                         fit: BoxFit.cover,
+                        memCacheWidth: 400,
+                        memCacheHeight: 400,
                         placeholder: (_, __) => Image.asset(
                           'assets/placeholder.png',
                           fit: BoxFit.cover,

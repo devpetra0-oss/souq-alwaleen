@@ -10,6 +10,7 @@ import 'package:active_ecommerce_cms_demo_app/screens/category_list_n_product/ca
 import 'package:active_ecommerce_cms_demo_app/screens/checkout/cart.dart';
 import 'package:active_ecommerce_cms_demo_app/screens/home.dart';
 import 'package:active_ecommerce_cms_demo_app/screens/profile.dart';
+import 'package:active_ecommerce_cms_demo_app/presenter/cart_provider.dart';
 import 'package:badges/badges.dart' as badges;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,7 +27,7 @@ class Main extends StatefulWidget {
 
 class _MainState extends State<Main> {
   int _currentIndex = 0;
-  var _children = [];
+  List<Widget> _children = [];
   CartCounter counter = CartCounter();
   BottomAppbarIndex bottomAppbarIndex = BottomAppbarIndex();
 
@@ -47,6 +48,16 @@ class _MainState extends State<Main> {
       routes.push("/dashboard");
       return;
     }
+
+    // The Cart tab is kept alive (IndexedStack) instead of being recreated on
+    // every switch, so its own initState-driven fetch only ever runs once.
+    // Force a refresh here whenever the user navigates into the tab so
+    // changes made elsewhere (e.g. Add to Cart from product details) show up
+    // without needing a manual pull-to-refresh.
+    if (i == 2 && _currentIndex != 2) {
+      Provider.of<CartProvider>(context, listen: false).onRefresh(context);
+    }
+
     setState(() {
       _currentIndex = i;
     });
@@ -196,7 +207,10 @@ class _MainState extends State<Main> {
             app_language_rtl.$! ? TextDirection.rtl : TextDirection.ltr,
         child: Scaffold(
           extendBody: true,
-          body: _children[_currentIndex],
+          body: IndexedStack(
+            index: _currentIndex,
+            children: _children,
+          ),
           bottomNavigationBar: SizedBox(
             height: 70 + MediaQuery.of(context).padding.bottom,
             child: BottomNavigationBar(

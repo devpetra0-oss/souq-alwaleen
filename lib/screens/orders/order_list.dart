@@ -8,7 +8,6 @@ import 'package:active_ecommerce_cms_demo_app/screens/main.dart';
 import 'package:active_ecommerce_cms_demo_app/screens/orders/order_details.dart';
 import 'package:flutter/material.dart';
 import 'package:active_ecommerce_cms_demo_app/l10n/app_localizations.dart';
-import 'package:go_router/go_router.dart';
 import 'package:one_context/one_context.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -223,7 +222,10 @@ class _OrderListState extends State<OrderList> {
     return WillPopScope(
       onWillPop: () {
         if (widget.from_checkout) {
-          context.go("/");
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (context) => Main()),
+            (Route<dynamic> route) => false,
+          );
           return Future<bool>.value(false);
         } else {
           return Future<bool>.value(true);
@@ -375,13 +377,13 @@ class _OrderListState extends State<OrderList> {
                   icon: UsefulElements.backIcon(context),
                   onPressed: () {
                     if (widget.from_checkout) {
-                      Navigator.push(
-                        context,
+                      Navigator.of(context).pushAndRemoveUntil(
                         MaterialPageRoute(
                           builder: (context) {
                             return Main();
                           },
                         ),
+                        (Route<dynamic> route) => false,
                       );
                     } else {
                       return Navigator.of(context).pop();

@@ -344,39 +344,40 @@ class _CategoryProductsState extends State<CategoryProducts> {
         backgroundColor: Colors.white,
         displacement: 0,
         onRefresh: _onRefresh,
-        child: SingleChildScrollView(
+        child: CustomScrollView(
           controller: _xcrollController,
           physics: const BouncingScrollPhysics(
             parent: AlwaysScrollableScrollPhysics(),
           ),
-          child: MasonryGridView.count(
-            crossAxisCount: 2,
-            mainAxisSpacing: 14,
-            crossAxisSpacing: 14,
-            itemCount: _productList.length,
-            shrinkWrap: true,
-            padding: EdgeInsets.only(
-              top: 10.0,
-              bottom: 10,
-              left: 18,
-              right: 18,
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.only(
+                top: 10.0,
+                bottom: 10,
+                left: 18,
+                right: 18,
+              ),
+              sliver: SliverMasonryGrid.count(
+                crossAxisCount: 2,
+                mainAxisSpacing: 14,
+                crossAxisSpacing: 14,
+                childCount: _productList.length,
+                itemBuilder: (context, index) {
+                  return ProductCard(
+                    id: _productList[index].id,
+                    slug: _productList[index].slug,
+                    image: _productList[index].thumbnail_image,
+                    name: _productList[index].name,
+                    main_price: _productList[index].main_price,
+                    stroked_price: _productList[index].stroked_price,
+                    discount: _productList[index].discount,
+                    is_wholesale: _productList[index].isWholesale,
+                    has_discount: _productList[index].has_discount,
+                  );
+                },
+              ),
             ),
-            physics: NeverScrollableScrollPhysics(),
-            itemBuilder: (context, index) {
-              // 3
-              return ProductCard(
-                id: _productList[index].id,
-                slug: _productList[index].slug,
-                image: _productList[index].thumbnail_image,
-                name: _productList[index].name,
-                main_price: _productList[index].main_price,
-                stroked_price: _productList[index].stroked_price,
-                discount: _productList[index].discount,
-                is_wholesale: _productList[index].isWholesale,
-                has_discount: _productList[index].has_discount,
-              );
-            },
-          ),
+          ],
         ),
       );
     } else if (_totalData == 0) {

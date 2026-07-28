@@ -328,17 +328,41 @@ class CartProvider extends ChangeNotifier {
     );
   }
 
+  // item.price is a pre-formatted currency string (e.g. contains the currency
+  // code, same as what the ".replaceAll(code, symbol)" display calls expect),
+  // not a plain number — strip everything but digits/decimal point first.
+  double _parsePrice(String? raw) {
+    if (raw == null) return 0.0;
+    final cleaned = raw.replaceAll(RegExp(r'[^0-9.]'), '');
+    return double.tryParse(cleaned) ?? 0.0;
+  }
+
+  // item.price from the server is a line total for the item's *current*
+  // quantity (e.g. "USD36.00" for qty 3 at $12/unit), not a flat per-unit
+  // price. When +/- changes the quantity locally, rebase it to the new
+  // quantity so it stays an accurate line total instead of going stale.
+  void _rebaseItemPriceForQuantity(dynamic item, int newQuantity) {
+    final oldQuantity = item.quantity ?? 0;
+    if (oldQuantity <= 0) return;
+    final unitPrice = _parsePrice(item.price?.toString()) / oldQuantity;
+    final code = SystemConfig.systemCurrency?.code ?? '';
+    item.price = '$code${(unitPrice * newQuantity).toStringAsFixed(2)}';
+  }
+
   // Optimistic local total — used after quantity changes to give instant feedback.
   void _recomputeLocalTotal() {
     double total = 0.0;
-    for (var shop in _shopList) {
-      for (var item in shop.cartItems) {
-        final price = double.tryParse(item.price?.toString() ?? '0') ?? 0.0;
-        final qty = int.tryParse(item.quantity?.toString() ?? '0') ?? 0;
-        total += price * qty;
-      }
-    }
     final sym = SystemConfig.systemCurrency?.symbol ?? '';
+    for (var shop in _shopList) {
+      double shopTotal = 0.0;
+      for (var item in shop.cartItems) {
+        // item.price is already a line total for its current quantity.
+        shopTotal += _parsePrice(item.price?.toString());
+      }
+      // Keep each seller's subtotal row (e.g. "Inhouse") in sync too.
+      shop.subTotal = '$sym${shopTotal.toStringAsFixed(2)}';
+      total += shopTotal;
+    }
     _cartTotalString = '$sym${total.toStringAsFixed(2)}';
   }
 
@@ -350,14 +374,15 @@ class CartProvider extends ChangeNotifier {
     int sellerIndex,
     int itemIndex,
   ) {
-    if (_shopList[sellerIndex].cartItems[itemIndex].quantity <
-        _shopList[sellerIndex].cartItems[itemIndex].upperLimit) {
-      _shopList[sellerIndex].cartItems[itemIndex].quantity++;
+    final item = _shopList[sellerIndex].cartItems[itemIndex];
+    if (item.quantity < item.upperLimit) {
+      _rebaseItemPriceForQuantity(item, item.quantity + 1);
+      item.quantity++;
       notifyListeners();
       process(context, mode: "update");
     } else {
       ToastComponent.showDialog(
-        "${AppLocalizations.of(context)!.cannot_order_more_than} ${_shopList[sellerIndex].cartItems[itemIndex].upperLimit} ${AppLocalizations.of(context)!.items_of_this_all_lower}",
+        "${AppLocalizations.of(context)!.cannot_order_more_than} ${item.upperLimit} ${AppLocalizations.of(context)!.items_of_this_all_lower}",
         gravity: ToastGravity.CENTER,
         duration: Toast.LENGTH_LONG,
       );
@@ -369,14 +394,15 @@ class CartProvider extends ChangeNotifier {
     int sellerIndex,
     int itemIndex,
   ) {
-    if (_shopList[sellerIndex].cartItems[itemIndex].quantity >
-        _shopList[sellerIndex].cartItems[itemIndex].lowerLimit) {
-      _shopList[sellerIndex].cartItems[itemIndex].quantity--;
+    final item = _shopList[sellerIndex].cartItems[itemIndex];
+    if (item.quantity > item.lowerLimit) {
+      _rebaseItemPriceForQuantity(item, item.quantity - 1);
+      item.quantity--;
       notifyListeners();
       process(context, mode: "update");
     } else {
       ToastComponent.showDialog(
-        "${AppLocalizations.of(context)!.cannot_order_more_than} ${_shopList[sellerIndex].cartItems[itemIndex].lowerLimit} ${AppLocalizations.of(context)!.items_of_this_all_lower}",
+        "${AppLocalizations.of(context)!.cannot_order_more_than} ${item.lowerLimit} ${AppLocalizations.of(context)!.items_of_this_all_lower}",
       );
     }
   }

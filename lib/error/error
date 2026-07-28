@@ -1,36 +1,40 @@
-7( 3483): call setFrameRateCategory for touch hint category=high hint, reason=touch, vri=VRI[MainActivity]@c51a9d7
-I/ImeFocusController( 3483): onPreWindowFocus: skipped hasWindowFocus=false mHasImeFocus=true
-I/ImeFocusController( 3483): onPostWindowFocus: skipped hasWindowFocus=false mHasImeFocus=true
-E/BLASTBufferQueue( 3483): [9f2b07 SurfaceView[com.activeitzone.activeecommercecmsdemoapp/com.activeitzone.activeecommercecmsdemoapp.MainActivity]@0#3](f:1,a:4) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 4 max:2 + 2
-E/BLASTBufferQueue( 3483): [9f2b07 SurfaceView[com.activeitzone.activeecommercecmsdemoapp/com.activeitzone.activeecommercecmsdemoapp.MainActivity]@0#3](f:1,a:4) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 4 max:2 + 2
-I/InsetsSourceConsumer( 3483): applyRequestedVisibilityToControl: visible=true, type=statusBars, host=com.activeitzone.activeecommercecmsdemoapp/com.activeitzone.activeecommercecmsdemoapp.MainActivity
-I/InsetsSourceConsumer( 3483): applyRequestedVisibilityToControl: visible=true, type=navigationBars, host=com.activeitzone.activeecommercecmsdemoapp/com.activeitzone.activeecommercecmsdemoapp.MainActivity
-D/VRI[MainActivity]@c51a9d7( 3483): mThreadedRenderer.initializeIfNeeded()#2 mSurface={isValid=true 0xb4000079be256e00}
-D/InputMethodManagerUtils( 3483): startInputInner - Id : 0
-I/InputMethodManager( 3483): startInputInner - IInputMethodManagerGlobalInvoker.startInputOrWindowGainedFocus
-I/InputMethodManager( 3483): handleMessage: setImeVisibility visible=false
-D/InsetsController( 3483): hide(ime(), fromIme=false)
-I/ImeTracker( 3483): com.activeitzone.activeecommercecmsdemoapp:ef1e7ea: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
-D/InputTransport( 3483): Input channel constructed: 'ClientS', fd=201
-W/JobInfo ( 3483): Requested important-while-foreground flag for job7 is ignored and takes no effect
-I/NotificationManager( 3483): com.activeitzone.activeecommercecmsdemoapp: notify(8, null, Notification(channel=FLUTTER_DOWNLOADER_NOTIFICATION shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONLY_ALERT_ONCE|AUTO_CANCEL color=0x00000000 vis=PRIVATE semFlags=0x0 semPriority=0 semMissedCount=0)) as user
-D/ConnectivityManager( 3483): StackLog: [android.net.ConnectivityManager.sendRequestForNetwork(ConnectivityManager.java:4744)] [android.net.ConnectivityManager.registerDefaultNetworkCallbackForUid(ConnectivityManager.java:5469)] [android.net.ConnectivityManager.registerDefaultNetworkCallback(ConnectivityManager.java:5436)] [android.net.ConnectivityManager.registerDefaultNetworkCallback(ConnectivityManager.java:5410)] [androidx.work.impl.utils.NetworkApi24.registerDefaultNetworkCallbackCompat(NetworkApi24.kt:28)] [androidx.work.impl.constraints.trackers.NetworkStateTracker24.startTracking(NetworkStateTracker.kt:138)] [androidx.work.impl.constraints.trackers.ConstraintTracker.addListener(ConstraintTracker.kt:56)] [androidx.work.impl.constraints.controllers.ConstraintController$track$1.invokeSuspend(ContraintControllers.kt:54)] [androidx.work.impl.constraints.controllers.ConstraintController$track$1.invoke(ContraintControllers.kt:8)] [androidx.work.impl.constraints.controllers.ConstraintController$track$1.invoke(ContraintControllers.kt:4)] [kotlinx.coroutines.flow.ChannelFlowBuilder.collectTo$suspendImpl(Builders.kt:316)] [kotlinx.coroutines.flow.ChannelFlowBuilder.collectTo(Builders.kt:0)] [kotlinx.coroutines.flow.CallbackFlowBuilder.collectTo(Builders.kt:330)] [kotlinx.coroutines.flow.internal.ChannelFlow$collectToFun$1.invokeSuspend(ChannelFlow.kt:56)] [kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)] [kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)] [androidx.work.impl.utils.SerialExecutorImpl$Task.run(SerialExecutorImpl.java:96)] [java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)] [java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)] [java.lang.Thread.run(Thread.java:1572)]
-I/trustAllHosts( 3483): checkServerTrusted
-I/NotificationManager( 3483): com.activeitzone.activeecommercecmsdemoapp: notify(8, null, Notification(channel=FLUTTER_DOWNLOADER_NOTIFICATION shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONLY_ALERT_ONCE|AUTO_CANCEL color=0x00000000 vis=PRIVATE semFlags=0x0 semPriority=0 semMissedCount=0)) as user
-I/VRI[MainActivity]@c51a9d7( 3483): call setFrameRateCategory for touch hint category=no preference, reason=boost timeout, vri=VRI[MainActivity]@c51a9d7
-I/NotificationManager( 3483): com.activeitzone.activeecommercecmsdemoapp: notify(8, null, Notification(channel=FLUTTER_DOWNLOADER_NOTIFICATION shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONLY_ALERT_ONCE|AUTO_CANCEL color=0x00000000 vis=PRIVATE semFlags=0x0 semPriority=0 semMissedCount=0)) as user
-W/System.err( 3483): java.lang.IllegalArgumentException: Couldn't find meta-data for provider with authority com.activeitzone.activeecommercecmsdemoapp.flutter_downloader.provider
-W/System.err( 3483): 	at androidx.core.content.FileProvider.getFileProviderPathsMetaData(FileProvider.java:475)
-W/System.err( 3483): 	at androidx.core.content.FileProvider.parsePathStrategy(FileProvider.java:506)
-W/System.err( 3483): 	at androidx.core.content.FileProvider.getPathStrategy(FileProvider.java:457)
-W/System.err( 3483): 	at androidx.core.content.FileProvider.getUriForFile(FileProvider.java:414)
-W/System.err( 3483): 	at vn.hunghd.flutterdownloader.IntentUtils.buildIntent(IntentUtils.kt:19)
-W/System.err( 3483): 	at vn.hunghd.flutterdownloader.IntentUtils.validatedFileIntent(IntentUtils.kt:36)
-W/System.err( 3483): 	at vn.hunghd.flutterdownloader.DownloadWorker.downloadFile(DownloadWorker.kt:448)
-W/System.err( 3483): 	at vn.hunghd.flutterdownloader.DownloadWorker.doWork(DownloadWorker.kt:206)
-W/System.err( 3483): 	at androidx.work.Worker$1.run(Worker.java:82)
-W/System.err( 3483): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
-W/System.err( 3483): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
-W/System.err( 3483): 	at java.lang.Thread.run(Thread.java:1572)
-I/WM-WorkerWrapper( 3483): Worker result FAILURE for Work [ id=736de8d8-3380-46b6-bffb-a225ced8f427, tags={ vn.hunghd.flutterdownloader.DownloadWorker, flutter_download_task } ]
-D/ConnectivityManager( 3483): StackLog: [android.net.ConnectivityManager.unregisterNetworkCallback(ConnectivityManager.java:5579)] [androidx.work.impl.utils.NetworkApi21.unregisterNetworkCallbackCompat(NetworkApi21.kt:31)] [androidx.work.impl.constraints.trackers.NetworkStateTracker24.stopTracking(NetworkStateTracker.kt:153)] [androidx.work.impl.constraints.trackers.ConstraintTracker.removeListener(ConstraintTracker.kt:72)] [androidx.work.impl.constraints.controllers.ConstraintController$track$1$1.invoke(ContraintControllers.kt:56)] [androidx.work.impl.constraints.controllers.ConstraintController$track$1$1.invoke(ContraintControllers.kt:55)] [kotlinx.coroutines.channels.ProduceKt.awaitClose(Produce.kt:69)] [kotlinx.coroutines.channels.ProduceKt$awaitClose$1.invokeSuspend(Produce.kt:13)] [kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)] [kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:98)] [androidx.work.impl.utils.SerialExecutorImpl$Task.run(SerialExecutorImpl.java:96)] [java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)] [java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)] [java.lang.Thread.run(Thread.java:1572)]
+Do NOT remove any existing buttons or features.
+Do NOT change any functionality or business logic.
+Do NOT remove the Back, Cart, Share, Favorite, Chat, Add to Cart, or Buy Now buttons.
+Keep all current actions exactly as they are.
+Do NOT change the app colors or branding.
+Do NOT replace product images.
+Do NOT change navigation or screen flow.
+Keep the same information (price, rating, shipping, seller, brand, quantity, stock, description, etc.).
+Redesign Goals
+
+Transform the current perfume product page so it visually matches the reference shoe product page.
+
+Layout
+Keep the product image at the top with the image slider.
+Keep the floating Back, Cart, Share, and Favorite buttons.
+Move the product information into a clean rounded white card that overlaps the bottom of the product image.
+Display:
+Product name
+Price
+Rating
+Shipping information
+Brand
+Seller
+Quantity selector
+Remaining stock
+Keep the Chat button floating on the information card.
+Keep the Add to Cart and Buy Now buttons fixed at the bottom.
+Add the Following UI Sections (without removing anything)
+
+Below the product information, add sections similar to the reference design:
+
+Color selection (if available)
+Size selection (if available)
+Variant selector
+Delivery information
+Stock availability
+Product description
+Specifications
+Customer reviews
+Related products

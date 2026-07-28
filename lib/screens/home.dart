@@ -235,27 +235,24 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     );
   }
 
-  SliverList _buildAllProductsSection(BuildContext context, HomePresenter homeData) {
-    return SliverList(
-      delegate: SliverChildListDelegate([
-        Container(
-          color: const Color(0xffF2F1F6),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18.0, 0.0, 20.0, 0.0),
-                child: Text(
-                  AppLocalizations.of(context)!.all_products_ucf,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                ),
+  Widget _buildAllProductsSection(BuildContext context, HomePresenter homeData) {
+    return DecoratedSliver(
+      decoration: const BoxDecoration(color: Color(0xffF2F1F6)),
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18.0, 0.0, 20.0, 0.0),
+              child: Text(
+                AppLocalizations.of(context)!.all_products_ucf,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
-             HomeAllProducts2( homeData: homeData),
-            ],
+            ),
           ),
-        ),
-        const SizedBox(height: 80),
-      ]),
+          HomeAllProducts2(homeData: homeData),
+          const SliverToBoxAdapter(child: SizedBox(height: 80)),
+        ],
+      ),
     );
   }
 

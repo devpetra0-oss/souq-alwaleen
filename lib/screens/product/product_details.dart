@@ -65,7 +65,7 @@ class _ProductDetailsState extends State<ProductDetails>
   TextEditingController sellerChatTitleController = TextEditingController();
   TextEditingController sellerChatMessageController = TextEditingController();
 
-  double _scrollPosition = 0.0;
+  bool _showAppBarTitle = false;
 
   Animation? _colorTween;
   late AnimationController _ColorAnimationController;
@@ -96,8 +96,6 @@ class _ProductDetailsState extends State<ProductDetails>
   int? _stock = 0;
   var _stock_txt;
 
-  double opacity = 0;
-
   final List<dynamic> _relatedProducts = [];
   bool _relatedProductInit = false;
   final List<dynamic> _topProducts = [];
@@ -118,27 +116,12 @@ class _ProductDetailsState extends State<ProductDetails>
     ).animate(_ColorAnimationController);
 
     _mainScrollController.addListener(() {
-      _scrollPosition = _mainScrollController.position.pixels;
-
-      if (_mainScrollController.position.userScrollDirection ==
-          ScrollDirection.forward) {
-        if (100 > _scrollPosition && _scrollPosition > 1) {
-          opacity = _scrollPosition / 100;
-        }
+      final showAppBarTitle = _mainScrollController.position.pixels > 250;
+      if (showAppBarTitle != _showAppBarTitle) {
+        setState(() {
+          _showAppBarTitle = showAppBarTitle;
+        });
       }
-
-      if (_mainScrollController.position.userScrollDirection ==
-          ScrollDirection.reverse) {
-        if (100 > _scrollPosition && _scrollPosition > 1) {
-          opacity = _scrollPosition / 100;
-
-          if (100 > _scrollPosition) {
-            opacity = 1;
-          }
-        }
-      }
-
-      setState(() {});
     });
     fetchAll();
     super.initState();
@@ -906,13 +889,15 @@ class _ProductDetailsState extends State<ProductDetails>
                 automaticallyImplyLeading: false,
                 expandedHeight: 355.0,
                 title: AnimatedOpacity(
-                  opacity: _scrollPosition > 250 ? 1 : 0,
+                  opacity: _showAppBarTitle ? 1 : 0,
                   duration: Duration(milliseconds: 200),
                   child: Container(
                     padding: EdgeInsets.only(left: 8),
                     width: DeviceInfo(context).width! / 2,
                     child: Text(
                       "${_productDetails != null ? _productDetails!.name : ''}",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: MyTheme.dark_font_grey,
                         fontSize: 13,
@@ -1051,18 +1036,22 @@ class _ProductDetailsState extends State<ProductDetails>
               ),
 
               SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 24,
-                  ),
+                child: Transform.translate(
+                  offset: const Offset(0.0, -20.0),
+                  child: Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
                   child: Container(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(28),
+                        topRight: Radius.circular(28),
+                        bottomLeft: Radius.circular(16),
+                        bottomRight: Radius.circular(16),
+                      ),
                       color: Colors.white,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(.08),
+                          color: Colors.black.withOpacity(.06),
                           blurRadius: 20,
                           spreadRadius: 0.0,
                           offset: Offset(
@@ -1091,6 +1080,7 @@ class _ProductDetailsState extends State<ProductDetails>
                                   fontSize: 13,
                                 ),
                                 maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                               )
                                   : ShimmerHelper().buildBasicShimmer(
                                 height: 30.0,
@@ -1191,6 +1181,7 @@ class _ProductDetailsState extends State<ProductDetails>
                       ],
                     ),
                   ),
+                ),
                 ),
               ),
 
@@ -1654,8 +1645,8 @@ class _ProductDetailsState extends State<ProductDetails>
         Padding(
           padding:
           app_language_rtl.$!
-              ? EdgeInsets.only(left: 8.0)
-              : EdgeInsets.only(right: 8.0),
+              ? EdgeInsets.only(left: 10.0)
+              : EdgeInsets.only(right: 10.0),
           child: SizedBox(
             width: 75,
             child: Text(
@@ -1663,21 +1654,22 @@ class _ProductDetailsState extends State<ProductDetails>
               style: TextStyle(
                 color: Color(0xff6B7377),
                 fontFamily: 'Public Sans',
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
         ),
         SizedBox(
-          height: 30,
-          width: 120,
+          height: 34,
+          width: 140,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             mainAxisSize: MainAxisSize.max,
             children: [
               buildQuantityDownButton(),
-              SizedBox(width: 1),
               SizedBox(
-                width: 30,
+                width: 40,
                 child: Center(
                   child: QuantityInputField.show(
                     quantityText,
@@ -1695,7 +1687,7 @@ class _ProductDetailsState extends State<ProductDetails>
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10.0),
+          padding: const EdgeInsets.symmetric(horizontal: 12.0),
           child: Text(
             "$_stock_txt",
             style: TextStyle(color: Color(0xff6B7377), fontSize: 14),
@@ -1893,21 +1885,24 @@ class _ProductDetailsState extends State<ProductDetails>
                   : MyTheme.noColor,
               width: 1.5,
             ),
-            borderRadius: BorderRadius.circular(3.0),
-            color: MyTheme.white,
+            borderRadius: BorderRadius.circular(8.0),
+            color:
+            _selectedChoices[choiceOptionsIndex] == option
+                ? MyTheme.accent_color
+                : MyTheme.white,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.12),
+                color: Colors.black.withOpacity(0.08),
                 blurRadius: 6,
-                spreadRadius: 1,
+                spreadRadius: 0,
                 offset: Offset(0.0, 3.0), // shadow direction: bottom right
               ),
             ],
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: 12.0,
-              vertical: 3.0,
+              horizontal: 14.0,
+              vertical: 5.0,
             ),
             child: Center(
               child: Text(
@@ -1915,10 +1910,13 @@ class _ProductDetailsState extends State<ProductDetails>
                 style: TextStyle(
                   color:
                   _selectedChoices[choiceOptionsIndex] == option
-                      ? MyTheme.accent_color
-                      : Color.fromRGBO(224, 224, 225, 1),
+                      ? MyTheme.dark_font_grey
+                      : MyTheme.font_grey,
+                  fontWeight:
+                  _selectedChoices[choiceOptionsIndex] == option
+                      ? FontWeight.w700
+                      : FontWeight.w600,
                   fontSize: 12.0,
-                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -2246,9 +2244,9 @@ class _ProductDetailsState extends State<ProductDetails>
         color: MyTheme.white.withOpacity(0.9),
         child: Container(
           margin: EdgeInsets.symmetric(horizontal: 23, vertical: 10),
-          height: 50,
+          height: 54,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(6.0),
+            borderRadius: BorderRadius.circular(14.0),
             color: Colors.grey, // A distinct gray color for the disabled state
           ),
           child: Center(
@@ -2259,6 +2257,7 @@ class _ProductDetailsState extends State<ProductDetails>
                 color: Colors.white,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
+                letterSpacing: 0.2,
               ),
             ),
           ),
@@ -2274,24 +2273,25 @@ class _ProductDetailsState extends State<ProductDetails>
           backgroundColor: Colors.transparent,
           label: '',
           icon: InkWell(
+            borderRadius: BorderRadius.circular(14.0),
             onTap: () {
               onPressAddToCart(context, addedToCartSnackbar);
             },
             child: Container(
               margin: EdgeInsets.only(left: 23, right: 14),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(6.0),
+                borderRadius: BorderRadius.circular(14.0),
                 color: MyTheme.accent_color,
                 boxShadow: [
                   BoxShadow(
-                    color: MyTheme.white,
-                    blurRadius: 20,
+                    color: MyTheme.accent_color.withOpacity(0.28),
+                    blurRadius: 16,
                     spreadRadius: 0.0,
-                    offset: Offset(0.0, 10.0), // shadow direction: bottom right
+                    offset: Offset(0.0, 6.0), // shadow direction: bottom right
                   ),
                 ],
               ),
-              height: 50,
+              height: 54,
               child: Center(
                 child: Text(
                   AppLocalizations.of(context)!.add_to_cart_ucf,
@@ -2299,6 +2299,7 @@ class _ProductDetailsState extends State<ProductDetails>
                     color: Colors.black,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
+                    letterSpacing: 0.2,
                   ),
                 ),
               ),
@@ -2308,21 +2309,22 @@ class _ProductDetailsState extends State<ProductDetails>
         BottomNavigationBarItem(
           label: "",
           icon: InkWell(
+            borderRadius: BorderRadius.circular(14.0),
             onTap: () {
               onPressBuyNow(context);
             },
             child: Container(
               margin: EdgeInsets.only(left: 14, right: 23),
-              height: 50,
+              height: 54,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(6.0),
+                borderRadius: BorderRadius.circular(14.0),
                 color: MyTheme.accent_color,
                 boxShadow: [
                   BoxShadow(
-                    color: MyTheme.white,
-                    blurRadius: 20,
+                    color: MyTheme.accent_color.withOpacity(0.28),
+                    blurRadius: 16,
                     spreadRadius: 0.0,
-                    offset: Offset(0.0, 10.0), // shadow direction: bottom right
+                    offset: Offset(0.0, 6.0), // shadow direction: bottom right
                   ),
                 ],
               ),
@@ -2333,6 +2335,7 @@ class _ProductDetailsState extends State<ProductDetails>
                     color: Colors.black,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
+                    letterSpacing: 0.2,
                   ),
                 ),
               ),
@@ -2628,14 +2631,14 @@ class _ProductDetailsState extends State<ProductDetails>
       color: Colors.white,
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withOpacity(.16),
-          blurRadius: 6,
+          color: Colors.black.withOpacity(.10),
+          blurRadius: 8,
           spreadRadius: 0.0,
           offset: Offset(0.0, 3.0), // shadow direction: bottom right
         ),
       ],
     ),
-    width: 36,
+    width: 34,
     child: IconButton(
       icon: Icon(Icons.add, size: 16, color: MyTheme.dark_grey),
       onPressed: () {
@@ -2657,14 +2660,14 @@ class _ProductDetailsState extends State<ProductDetails>
       color: Colors.white,
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withOpacity(.16),
-          blurRadius: 6,
+          color: Colors.black.withOpacity(.10),
+          blurRadius: 8,
           spreadRadius: 0.0,
           offset: Offset(0.0, 3.0), // shadow direction: bottom right
         ),
       ],
     ),
-    width: 30,
+    width: 34,
     child: IconButton(
       icon: Center(
         child: Icon(Icons.remove, size: 16, color: Color(0xff707070)),
