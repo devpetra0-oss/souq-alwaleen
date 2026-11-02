@@ -884,26 +884,7 @@ class _ProfileState extends State<Profile> {
   }
 
   Widget buildSettingAndAddonsHorizontalMenu() {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 2, horizontal: 25),
-      margin: EdgeInsets.only(top: 14),
-      width: DeviceInfo(context).width,
-      height: 208,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: GridView(
-        scrollDirection: Axis.horizontal,
-        physics: const PageScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          mainAxisSpacing: 50.0,
-          crossAxisSpacing: 0.0,
-          crossAxisCount: 3,
-        ),
-        shrinkWrap: true,
-        cacheExtent: 5.0,
-        children: [
+    final List<Widget> menuItems = [
           if (wallet_system_status.$)
             Container(
               child: buildSettingAndAddonsHorizontalMenuItem(
@@ -924,6 +905,19 @@ class _ProfileState extends State<Profile> {
             }
                 : () => null,
           ),
+          if (conversation_system_status.$)
+            buildSettingAndAddonsHorizontalMenuItem(
+              "assets/messages.png",
+              AppLocalizations.of(context)!.messages_ucf,
+              is_logged_in.$
+                  ? () {
+                Navigator.push(
+                  context,
+                  PageAnimation.fadeRoute(MessengerList()),
+                );
+              }
+                  : () => null,
+            ),
           buildSettingAndAddonsHorizontalMenuItem(
             "assets/heart.png",
             AppLocalizations.of(context)!.my_wishlist_ucf,
@@ -993,19 +987,6 @@ class _ProfileState extends State<Profile> {
               }
                   : () => null,
             ),
-          if (conversation_system_status.$)
-            buildSettingAndAddonsHorizontalMenuItem(
-              "assets/messages.png",
-              AppLocalizations.of(context)!.messages_ucf,
-              is_logged_in.$
-                  ? () {
-                Navigator.push(
-                  context,
-                  PageAnimation.fadeRoute(MessengerList()),
-                );
-              }
-                  : () => null,
-            ),
           if (false)
             if (classified_product_status.$)
               buildSettingAndAddonsHorizontalMenuItem(
@@ -1021,8 +1002,35 @@ class _ProfileState extends State<Profile> {
                     : () => null,
               ),
 
-        ],
+    ];
+
+    // Lay the visible items out as rows of 2; each item takes half the width
+    // and is centered. A trailing odd item spans the full width, centered.
+    final List<Widget> rows = [];
+    for (int i = 0; i < menuItems.length; i += 2) {
+      final bool hasPair = i + 1 < menuItems.length;
+      rows.add(
+        SizedBox(
+          height: 70,
+          child: Row(
+            children: [
+              Expanded(child: Center(child: menuItems[i])),
+              if (hasPair) Expanded(child: Center(child: menuItems[i + 1])),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: 10, horizontal: 25),
+      margin: EdgeInsets.only(top: 14),
+      width: DeviceInfo(context).width,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(6),
       ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: rows),
     );
   }
 
