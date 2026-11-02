@@ -191,6 +191,9 @@ flutter:
         - asset: assets/fonts/NotoSans-Bold.ttf
         - asset: assets/fonts/NotoSans-Italic.ttf
           style: italic
+    - family: SaudiRiyal
+      fonts:
+        - asset: assets/fonts/SaudiRiyal-Regular.ttf
 
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages

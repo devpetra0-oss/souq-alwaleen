@@ -51,8 +51,16 @@ class MyTheme {
   static const Color cinnabar = Color(0xFF590a10);
 
   static TextTheme textTheme1 = TextTheme(
-    bodyLarge: TextStyle(fontFamily: "PublicSansSerif", fontSize: 14),
-    bodyMedium: TextStyle(fontFamily: "PublicSansSerif", fontSize: 12),
+    bodyLarge: TextStyle(
+      fontFamily: "PublicSansSerif",
+      fontFamilyFallback: ['NotoSans', 'SaudiRiyal'],
+      fontSize: 14,
+    ),
+    bodyMedium: TextStyle(
+      fontFamily: "PublicSansSerif",
+      fontFamilyFallback: ['NotoSans', 'SaudiRiyal'],
+      fontSize: 12,
+    ),
   );
 
   static LinearGradient buildLinearGradient3() {

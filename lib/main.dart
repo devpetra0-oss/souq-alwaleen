@@ -295,7 +295,7 @@ class _MyAppState extends State<MyApp> {
               visualDensity: VisualDensity.adaptivePlatformDensity,
               fontFamily: "PublicSansSerif",
               textTheme: MyTheme.textTheme1,
-              fontFamilyFallback: ['NotoSans'],
+              fontFamilyFallback: ['NotoSans', 'SaudiRiyal'],
               scrollbarTheme: ScrollbarThemeData(
                 thumbVisibility: WidgetStateProperty.all<bool>(false),
               ),
