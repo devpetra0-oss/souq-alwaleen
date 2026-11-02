@@ -360,6 +360,7 @@ class _ProfileState extends State<Profile> {
                 Divider(thickness: 1, color: MyTheme.light_grey),
               ],
             ),
+          if (false)
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
