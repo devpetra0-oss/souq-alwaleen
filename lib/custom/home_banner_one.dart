@@ -132,7 +132,8 @@ class _HomeBannerOneState extends State<HomeBannerOne> {
         height: 166,
         child: PageView.builder(
           controller: _controller!,
-          itemCount: items.length * 10000,
+          // Unbounded count: a huge finite itemCount makes the fixed-extent
+          // sliver's max scroll extent lose precision and trip an assertion.
           itemBuilder: (context, index) =>
               _buildItem(context, items[index % items.length]),
         ),

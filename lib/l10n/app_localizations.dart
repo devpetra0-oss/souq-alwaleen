@@ -512,6 +512,36 @@ abstract class AppLocalizations {
   /// **'No data is available'**
   String get no_data_is_available;
 
+  /// No description provided for @order_ucf.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get order_ucf;
+
+  /// No description provided for @order_information_ucf.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Information'**
+  String get order_information_ucf;
+
+  /// No description provided for @payment_summary_ucf.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Summary'**
+  String get payment_summary_ucf;
+
+  /// No description provided for @no_purchase_history_yet_ucf.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchase history yet'**
+  String get no_purchase_history_yet_ucf;
+
+  /// No description provided for @start_shopping_to_see_your_orders_here.
+  ///
+  /// In en, this message translates to:
+  /// **'Start shopping to see your orders here'**
+  String get start_shopping_to_see_your_orders_here;
+
   /// No description provided for @no_address_is_added.
   ///
   /// In en, this message translates to:
@@ -821,7 +851,7 @@ abstract class AppLocalizations {
   /// No description provided for @selected_ucf.
   ///
   /// In en, this message translates to:
-  /// **'Selected'**
+  /// **'selected'**
   String get selected_ucf;
 
   /// No description provided for @creating_order.
@@ -1279,6 +1309,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'GRAND TOTAL'**
   String get grand_total_all_capital;
+
+  /// No description provided for @subtotal_ucf.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get subtotal_ucf;
+
+  /// No description provided for @grand_total_ucf.
+  ///
+  /// In en, this message translates to:
+  /// **'Grand Total'**
+  String get grand_total_ucf;
+
+  /// No description provided for @price_details_ucf.
+  ///
+  /// In en, this message translates to:
+  /// **'Price Details'**
+  String get price_details_ucf;
+
+  /// No description provided for @no_discount_ucf.
+  ///
+  /// In en, this message translates to:
+  /// **'No Discount'**
+  String get no_discount_ucf;
 
   /// No description provided for @coupon_code_ucf.
   ///
@@ -4295,8 +4349,20 @@ abstract class AppLocalizations {
   /// No description provided for @no_notification_ucf.
   ///
   /// In en, this message translates to:
-  /// **'No Notification Found!'**
+  /// **'No notifications yet'**
   String get no_notification_ucf;
+
+  /// No description provided for @no_notification_subtitle_ucf.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll notify you when there\'s an update about your orders.'**
+  String get no_notification_subtitle_ucf;
+
+  /// No description provided for @delete_all_ucf.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete All'**
+  String get delete_all_ucf;
 
   /// No description provided for @already_have_account.
   ///
@@ -4535,13 +4601,13 @@ abstract class AppLocalizations {
   /// No description provided for @your_order.
   ///
   /// In en, this message translates to:
-  /// **'You Order '**
+  /// **'Your order #'**
   String get your_order;
 
   /// No description provided for @has_been.
   ///
   /// In en, this message translates to:
-  /// **' Has been '**
+  /// **' has been '**
   String get has_been;
 
   /// No description provided for @view_more.

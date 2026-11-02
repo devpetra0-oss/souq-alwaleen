@@ -1,40 +1,191 @@
-Do NOT remove any existing buttons or features.
-Do NOT change any functionality or business logic.
-Do NOT remove the Back, Cart, Share, Favorite, Chat, Add to Cart, or Buy Now buttons.
-Keep all current actions exactly as they are.
-Do NOT change the app colors or branding.
-Do NOT replace product images.
-Do NOT change navigation or screen flow.
-Keep the same information (price, rating, shipping, seller, brand, quantity, stock, description, etc.).
-Redesign Goals
+1. "Select All" layout
 
-Transform the current perfume product page so it visually matches the reference shoe product page.
+❌ Issue
 
-Layout
-Keep the product image at the top with the image slider.
-Keep the floating Back, Cart, Share, and Favorite buttons.
-Move the product information into a clean rounded white card that overlaps the bottom of the product image.
-Display:
-Product name
-Price
-Rating
-Shipping information
-Brand
-Seller
-Quantity selector
-Remaining stock
-Keep the Chat button floating on the information card.
-Keep the Add to Cart and Buy Now buttons fixed at the bottom.
-Add the Following UI Sections (without removing anything)
+The "Select All" text is on the left while the checkbox is on the far right.
+They don't look connected.
 
-Below the product information, add sections similar to the reference design:
+✅ Suggestion
+Put the checkbox before the text.
 
-Color selection (if available)
-Size selection (if available)
-Variant selector
-Delivery information
-Stock availability
-Product description
-Specifications
-Customer reviews
-Related products
+☐ Select All
+
+or
+
+[☐] Select All
+2. Notification card spacing
+
+❌ Issue
+
+Notifications look crowded.
+There is almost no separation between items.
+
+✅ Suggestion
+Add padding or display each notification inside a Card.
+
+Current:
+
+☐  □ Image  Text
+
+Better:
+
+┌─────────────────────────────┐
+☐  🛍️ Order #20260730...
+   Order placed successfully
+   2 hours ago
+└─────────────────────────────┘
+3. Image placeholder
+
+❌ Issue
+The gray image placeholder doesn't add value.
+
+✅ Suggestion
+Replace it with an icon related to the notification.
+
+Examples:
+
+🛍️ Shopping bag
+📦 Package
+🚚 Delivery truck
+💳 Payment
+🔔 Notification
+
+It gives the notification meaning immediately.
+
+4. Order number color
+
+❌ Issue
+The order number uses a light gold color with low contrast.
+
+Example
+
+You Order 20260730-12595763 Has been placed
+
+The number is difficult to read.
+
+✅ Suggestion
+
+Make the order number bold.
+Use black or dark gray.
+Order #20260730-12595763
+5. Message wording
+
+Current
+
+You Order 20260730-12595763 Has been placed
+
+This isn't natural English.
+
+Better:
+
+Your order #20260730-12595763 has been placed.
+
+or
+
+Order #20260730-12595763 was placed successfully.
+6. Date format
+
+Current
+
+July 30 2026, 12:59 pm
+
+It takes a lot of space.
+
+Better
+
+30 Jul 2026 • 12:59 PM
+
+or
+
+2 hours ago
+
+and show the full date on tap.
+
+7. Unread notifications
+
+Every notification looks identical.
+
+Users can't know which ones are new.
+
+✅ Add an unread indicator.
+
+Example
+
+🔵 Order placed successfully
+
+or
+
+● Your order has been placed.
+8. Checkbox alignment
+
+The checkbox is slightly separated from the notification.
+
+It would look cleaner if vertically centered.
+
+☐   📦
+    Order...
+9. Better hierarchy
+
+Everything has nearly the same font size.
+
+Instead use:
+
+Order #20260730-12595763     ← 16-17px Bold
+
+Your order has been placed   ← 14-15px
+
+30 Jul 2026 • 12:59 PM       ← 12-13px Gray
+10. More menu
+
+The three-dot menu has no label.
+
+Possible actions:
+
+Mark all as read
+Delete selected
+Delete all
+Sort
+Settings
+11. Bulk action mode
+
+When multiple notifications are selected, a bottom toolbar is more user-friendly than using only the menu.
+
+Example:
+
+3 selected
+
+Delete      Mark as Read
+12. Empty state
+
+If there are no notifications, show a friendly empty state.
+
+🔔
+
+No notifications yet
+
+We'll notify you when there's
+an update about your orders.
+13. Swipe actions
+
+Instead of forcing users to use checkboxes for every action, support swipe gestures:
+
+➡️ Swipe left
+
+Delete
+
+➡️ Swipe right
+
+Mark as read
+14. Visual distinction
+
+Currently every notification looks identical.
+
+Use different icons/colors depending on the notification type:
+
+🟢 Order placed
+🔵 Payment received
+🟠 Shipping update
+🟣 Promotion
+🔴 Order cancelled
+
+This helps users recognize the notification type instantly.

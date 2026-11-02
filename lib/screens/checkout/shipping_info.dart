@@ -617,7 +617,7 @@ class _ShippingInfoState extends State<ShippingInfo> {
           height: 50,
           color: MyTheme.accent_color,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(0.0),
+            borderRadius: BorderRadius.circular(10.0),
           ),
           child: Text(
             AppLocalizations.of(context)!.proceed_to_checkout,

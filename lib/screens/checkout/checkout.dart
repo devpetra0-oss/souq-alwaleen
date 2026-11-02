@@ -639,175 +639,121 @@ class _CheckoutState extends State<Checkout> {
     }
   }
 
+  String _formatCurrency(String raw) {
+    return SystemConfig.systemCurrency != null
+        ? raw.replaceAll(SystemConfig.systemCurrency!.code!,
+            SystemConfig.systemCurrency!.symbol!)
+        : raw;
+  }
+
+  String _formatDiscount(String raw) {
+    final formatted = _formatCurrency(raw);
+    final numeric =
+        double.tryParse(formatted.replaceAll(RegExp(r'[^0-9.]'), ''));
+    if (numeric == null || numeric == 0) {
+      return AppLocalizations.of(context)!.no_discount_ucf;
+    }
+    return formatted.trimLeft().startsWith('-') ? formatted : '-$formatted';
+  }
+
+  Widget _priceDetailRow(String label, String value, {Color? valueColor}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                  color: MyTheme.font_grey,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500),
+            ),
+          ),
+          Text(
+            value,
+            textAlign: TextAlign.right,
+            style: TextStyle(
+                color: valueColor ?? MyTheme.dark_font_grey,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+
   onPressDetails() {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        contentPadding:
-            EdgeInsets.only(top: 16.0, left: 2.0, right: 2.0, bottom: 2.0),
-        content: Padding(
-          padding: const EdgeInsets.only(left: 8.0, right: 16.0),
-          child: SizedBox(
-            height: 156,
-            child: Column(
-              children: [
-                Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 120,
-                          child: Text(
-                            AppLocalizations.of(context)!.subtotal_all_capital,
-                            textAlign: TextAlign.end,
-                            style: TextStyle(
-                                color: MyTheme.font_grey,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                        Spacer(),
-                        Text(
-                          SystemConfig.systemCurrency != null
-                              ? _subTotalString!.replaceAll(
-                                  SystemConfig.systemCurrency!.code!,
-                                  SystemConfig.systemCurrency!.symbol!)
-                              : _subTotalString!,
-                          style: TextStyle(
-                              color: MyTheme.font_grey,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    )),
-                Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 120,
-                          child: Text(
-                            AppLocalizations.of(context)!.tax_all_capital,
-                            textAlign: TextAlign.end,
-                            style: TextStyle(
-                                color: MyTheme.font_grey,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                        Spacer(),
-                        Text(
-                          SystemConfig.systemCurrency != null
-                              ? _taxString!.replaceAll(
-                                  SystemConfig.systemCurrency!.code!,
-                                  SystemConfig.systemCurrency!.symbol!)
-                              : _taxString!,
-                          style: TextStyle(
-                              color: MyTheme.font_grey,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    )),
-                Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 120,
-                          child: Text(
-                            AppLocalizations.of(context)!
-                                .shipping_cost_all_capital,
-                            textAlign: TextAlign.end,
-                            style: TextStyle(
-                                color: MyTheme.font_grey,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                        Spacer(),
-                        Text(
-                          SystemConfig.systemCurrency != null
-                              ? _shippingCostString.replaceAll(
-                                  SystemConfig.systemCurrency!.code!,
-                                  SystemConfig.systemCurrency!.symbol!)
-                              : _shippingCostString,
-                          style: TextStyle(
-                              color: MyTheme.font_grey,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    )),
-                Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 120,
-                          child: Text(
-                            AppLocalizations.of(context)!.discount_all_capital,
-                            textAlign: TextAlign.end,
-                            style: TextStyle(
-                                color: MyTheme.font_grey,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                        Spacer(),
-                        Text(
-                          SystemConfig.systemCurrency != null
-                              ? _discountString!.replaceAll(
-                                  SystemConfig.systemCurrency!.code!,
-                                  SystemConfig.systemCurrency!.symbol!)
-                              : _discountString!,
-                          style: TextStyle(
-                              color: MyTheme.font_grey,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    )),
-                Divider(),
-                Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 120,
-                          child: Text(
-                            AppLocalizations.of(context)!
-                                .grand_total_all_capital,
-                            textAlign: TextAlign.end,
-                            style: TextStyle(
-                                color: MyTheme.font_grey,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                        Spacer(),
-                        Text(
-                          SystemConfig.systemCurrency != null
-                              ? _totalString!.replaceAll(
-                                  SystemConfig.systemCurrency!.code!,
-                                  SystemConfig.systemCurrency!.symbol!)
-                              : _totalString!,
-                          style: TextStyle(
-                              color: MyTheme.accent_color,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    )),
-              ],
-            ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
+        backgroundColor: MyTheme.white,
+        titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+        title: Text(
+          AppLocalizations.of(context)!.price_details_ucf,
+          style: TextStyle(
+              color: MyTheme.dark_font_grey,
+              fontSize: 16,
+              fontWeight: FontWeight.bold),
+        ),
+        contentPadding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _priceDetailRow(AppLocalizations.of(context)!.subtotal_ucf,
+                  _formatCurrency(_subTotalString!)),
+              _priceDetailRow(AppLocalizations.of(context)!.tax,
+                  _formatCurrency(_taxString!)),
+              _priceDetailRow(AppLocalizations.of(context)!.shipping_cost_ucf,
+                  _formatCurrency(_shippingCostString)),
+              _priceDetailRow(AppLocalizations.of(context)!.discount_ucf,
+                  _formatDiscount(_discountString!),
+                  valueColor: MyTheme.delete_color),
+              Divider(color: MyTheme.medium_grey, thickness: 1, height: 24),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4.0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        AppLocalizations.of(context)!.grand_total_ucf,
+                        style: TextStyle(
+                            color: MyTheme.golden,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    Text(
+                      _formatCurrency(_totalString!),
+                      style: TextStyle(
+                          color: MyTheme.golden,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         actions: [
-          Btn.basic(
+          Btn.minWidthFixHeight(
+            minWidth: 120,
+            height: 48,
+            color: MyTheme.accent_color,
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
             child: Text(
-              AppLocalizations.of(context)!.close_all_lower,
-              style: TextStyle(color: MyTheme.medium_grey),
+              AppLocalizations.of(context)!.close_ucf,
+              style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600),
             ),
             onPressed: () {
               Navigator.of(context, rootNavigator: true).pop();

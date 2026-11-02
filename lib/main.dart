@@ -299,6 +299,11 @@ class _MyAppState extends State<MyApp> {
               scrollbarTheme: ScrollbarThemeData(
                 thumbVisibility: WidgetStateProperty.all<bool>(false),
               ),
+              textSelectionTheme: TextSelectionThemeData(
+                cursorColor: MyTheme.accent_color,
+                selectionColor: MyTheme.accent_color.withValues(alpha: 0.3),
+                selectionHandleColor: MyTheme.accent_color,
+              ),
             ),
             localizationsDelegates: [
               GlobalMaterialLocalizations.delegate,

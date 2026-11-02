@@ -223,6 +223,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get no_data_is_available => 'No data is available';
 
   @override
+  String get order_ucf => 'Order';
+
+  @override
+  String get order_information_ucf => 'Order Information';
+
+  @override
+  String get payment_summary_ucf => 'Payment Summary';
+
+  @override
+  String get no_purchase_history_yet_ucf => 'No purchase history yet';
+
+  @override
+  String get start_shopping_to_see_your_orders_here =>
+      'Start shopping to see your orders here';
+
+  @override
   String get no_address_is_added => 'No Addresses is added';
 
   @override
@@ -376,7 +392,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get show_less_ucf => 'Show Less';
 
   @override
-  String get selected_ucf => 'Selected';
+  String get selected_ucf => 'selected';
 
   @override
   String get creating_order => 'Creating order ...';
@@ -609,6 +625,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get grand_total_all_capital => 'GRAND TOTAL';
+
+  @override
+  String get subtotal_ucf => 'Subtotal';
+
+  @override
+  String get grand_total_ucf => 'Grand Total';
+
+  @override
+  String get price_details_ucf => 'Price Details';
+
+  @override
+  String get no_discount_ucf => 'No Discount';
 
   @override
   String get coupon_code_ucf => 'Coupon Code';
@@ -2157,7 +2185,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get back_ucf => 'Back';
 
   @override
-  String get no_notification_ucf => 'No Notification Found!';
+  String get no_notification_ucf => 'No notifications yet';
+
+  @override
+  String get no_notification_subtitle_ucf =>
+      'We\'ll notify you when there\'s an update about your orders.';
+
+  @override
+  String get delete_all_ucf => 'Delete All';
 
   @override
   String get already_have_account =>
@@ -2281,10 +2316,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nothing_selected => 'Nothing is Selected';
 
   @override
-  String get your_order => 'You Order ';
+  String get your_order => 'Your order #';
 
   @override
-  String get has_been => ' Has been ';
+  String get has_been => ' has been ';
 
   @override
   String get view_more => 'View More...';

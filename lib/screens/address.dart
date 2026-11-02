@@ -980,11 +980,14 @@ class _AddressState extends State<Address> {
               ) {
             return AlertDialog(
               backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
               insetPadding: EdgeInsets.symmetric(horizontal: 10),
               contentPadding: EdgeInsets.only(
-                top: 36.0,
-                left: 36.0,
-                right: 36.0,
+                top: 23.0,
+                left: 20.0,
+                right: 20.0,
                 bottom: 2.0,
               ),
               content: Container(
@@ -995,19 +998,20 @@ class _AddressState extends State<Address> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 8.0),
+                        padding: const EdgeInsets.all(5),
                         child: Text(
                           "${AppLocalizations.of(context)!.address_ucf} *",
                           style: TextStyle(
-                            color: MyTheme.font_grey,
+                            color: Color(0xff3E4447),
+                            fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 16.0),
+                        padding: const EdgeInsets.only(bottom: 14.0),
                         child: Container(
-                          height: 55,
+                          height: 40,
                           child: TextField(
                             controller: _addressControllerListForUpdate[index],
                             autofocus: false,
@@ -1025,7 +1029,8 @@ class _AddressState extends State<Address> {
                         child: Text(
                           "${AppLocalizations.of(context)!.country_ucf} *",
                           style: TextStyle(
-                            color: MyTheme.font_grey,
+                            color: Color(0xff3E4447),
+                            fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
                         ),
@@ -1035,6 +1040,18 @@ class _AddressState extends State<Address> {
                         child: Container(
                           height: 40,
                           child: TypeAheadField(
+                              builder: (context, controller, focusNode) {
+                                return TextField(
+                                  controller: controller,
+                                  focusNode: focusNode,
+                                  obscureText: false,
+                                  decoration: buildAddressInputDecoration(
+                                    context,
+                                    AppLocalizations.of(context)!
+                                        .enter_country_ucf,
+                                  ),
+                                );
+                              },
                               controller:
                               _countryControllerListForUpdate[index],
                               suggestionsCallback: (name) async {
@@ -1078,7 +1095,8 @@ class _AddressState extends State<Address> {
                         child: Text(
                           "${AppLocalizations.of(context)!.state_ucf} *",
                           style: TextStyle(
-                            color: MyTheme.font_grey,
+                            color: Color(0xff3E4447),
+                            fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
                         ),
@@ -1088,6 +1106,17 @@ class _AddressState extends State<Address> {
                         child: Container(
                           height: 40,
                           child: TypeAheadField(
+                            builder: (context, controller, focusNode) {
+                              return TextField(
+                                controller: controller,
+                                focusNode: focusNode,
+                                obscureText: false,
+                                decoration: buildAddressInputDecoration(
+                                  context,
+                                  AppLocalizations.of(context)!.enter_state_ucf,
+                                ),
+                              );
+                            },
                             controller: _stateControllerListForUpdate[index],
                             suggestionsCallback: (name) async {
                               if (_selected_country_list_for_update[index] ==
@@ -1139,7 +1168,8 @@ class _AddressState extends State<Address> {
                         child: Text(
                           "${AppLocalizations.of(context)!.city_ucf} *",
                           style: TextStyle(
-                            color: MyTheme.font_grey,
+                            color: Color(0xff3E4447),
+                            fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
                         ),
@@ -1149,6 +1179,17 @@ class _AddressState extends State<Address> {
                         child: Container(
                           height: 40,
                           child: TypeAheadField(
+                            builder: (context, controller, focusNode) {
+                              return TextField(
+                                controller: controller,
+                                focusNode: focusNode,
+                                obscureText: false,
+                                decoration: buildAddressInputDecoration(
+                                  context,
+                                  AppLocalizations.of(context)!.enter_city_ucf,
+                                ),
+                              );
+                            },
                             controller: _cityControllerListForUpdate[index],
                             suggestionsCallback: (name) async {
                               if (_selected_state_list_for_update[index] ==
@@ -1200,7 +1241,8 @@ class _AddressState extends State<Address> {
                         child: Text(
                           AppLocalizations.of(context)!.postal_code,
                           style: TextStyle(
-                            color: MyTheme.font_grey,
+                            color: Color(0xff3E4447),
+                            fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
                         ),
@@ -1228,7 +1270,8 @@ class _AddressState extends State<Address> {
                         child: Text(
                           AppLocalizations.of(context)!.phone_ucf,
                           style: TextStyle(
-                            color: MyTheme.font_grey,
+                            color: Color(0xff3E4447),
+                            fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
                         ),
@@ -1269,10 +1312,11 @@ class _AddressState extends State<Address> {
                           ),
                         ),
                         child: Text(
-                          AppLocalizations.of(context)!.close_all_capital,
+                          AppLocalizations.of(context)!.close_ucf,
                           style: TextStyle(
                             color: MyTheme.accent_color,
-                            fontSize: 13,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         onPressed: () {
@@ -1291,10 +1335,10 @@ class _AddressState extends State<Address> {
                           borderRadius: BorderRadius.circular(6.0),
                         ),
                         child: Text(
-                          AppLocalizations.of(context)!.update_all_capital,
+                          AppLocalizations.of(context)!.update_ucf,
                           style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
+                            color: Colors.black,
+                            fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

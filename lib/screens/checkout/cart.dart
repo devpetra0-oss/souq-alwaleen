@@ -46,9 +46,13 @@ class _CartState extends State<Cart> {
   }
 
   Future<void> _fetchRecommendations() async {
+    debugPrint('CART_REC_DEBUG is_logged_in=${is_logged_in.$}');
     if (is_logged_in.$ == true) {
       try {
         final response = await ProductRepository().lastViewProduct();
+        debugPrint(
+          'CART_REC_DEBUG lastViewProduct products=${response.products?.length}',
+        );
         if (response.products != null && response.products!.isNotEmpty) {
           if (mounted) {
             setState(() {
@@ -57,17 +61,24 @@ class _CartState extends State<Cart> {
           }
           return;
         }
-      } catch (_) {}
+      } catch (e, st) {
+        debugPrint('CART_REC_DEBUG lastViewProduct EXCEPTION: $e\n$st');
+      }
     }
 
     try {
       final response = await ProductRepository().getBestSellingProducts();
+      debugPrint(
+        'CART_REC_DEBUG getBestSellingProducts products=${response.products?.length}',
+      );
       if (response.products != null && response.products!.isNotEmpty && mounted) {
         setState(() {
           _recommendedProducts = response.products!.take(5).toList();
         });
       }
-    } catch (_) {}
+    } catch (e, st) {
+      debugPrint('CART_REC_DEBUG getBestSellingProducts EXCEPTION: $e\n$st');
+    }
   }
 
   @override
@@ -79,7 +90,7 @@ class _CartState extends State<Cart> {
           app_language_rtl.$! ? TextDirection.rtl : TextDirection.ltr,
           child: Scaffold(
             key: scaffoldKey,
-            backgroundColor: const Color(0xffF2F1F6),
+            backgroundColor: const Color(0xffF7F7F9),
             appBar: buildAppBar(context),
             body: Stack(
               children: [
@@ -128,7 +139,7 @@ class _CartState extends State<Cart> {
         cartProvider.shopList.isNotEmpty && !cartProvider.isAnyItemOutOfStock;
 
     return Container(
-      decoration: const BoxDecoration(color: Color(0xffF2F1F6)),
+      decoration: const BoxDecoration(color: Color(0xffF7F7F9)),
       height: widget.has_bottomnav! ? 200 : 120,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 4),
@@ -222,7 +233,7 @@ class _CartState extends State<Cart> {
 
   AppBar buildAppBar(BuildContext context) {
     return AppBar(
-      backgroundColor: const Color(0xffF2F1F6),
+      backgroundColor: const Color(0xffF7F7F9),
       leading: Builder(
         builder: (context) => widget.from_navigation
             ? UsefulElements.backToMain(context, go_back: false)
@@ -256,6 +267,12 @@ class _CartState extends State<Cart> {
                 padding: const EdgeInsets.only(bottom: 16.0),
                 child: Row(
                   children: [
+                    Icon(
+                      Icons.storefront_outlined,
+                      size: 16,
+                      color: MyTheme.dark_font_grey,
+                    ),
+                    const SizedBox(width: 6),
                     Text(
                       cartProvider.shopList[index].name,
                       style: TextStyle(
@@ -307,6 +324,9 @@ class _CartState extends State<Cart> {
   }
 
   Widget buildRecommendationsSection() {
+    debugPrint(
+      'CART_REC_DEBUG buildRecommendationsSection count=${_recommendedProducts.length}',
+    );
     if (_recommendedProducts.isEmpty) return const SizedBox.shrink();
 
     return Column(
@@ -324,7 +344,7 @@ class _CartState extends State<Cart> {
           ),
         ),
         SizedBox(
-          height: 220,
+          height: 205,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -344,6 +364,7 @@ class _CartState extends State<Cart> {
                   has_discount: product.has_discount,
                   discount: product.discount,
                   is_wholesale: product.isWholesale,
+                  rating: product.rating,
                 ),
               );
             },

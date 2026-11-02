@@ -222,6 +222,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get no_data_is_available => 'لا تتوافر بيانات';
 
   @override
+  String get order_ucf => 'طلب';
+
+  @override
+  String get order_information_ucf => 'معلومات الطلب';
+
+  @override
+  String get payment_summary_ucf => 'ملخص الدفع';
+
+  @override
+  String get no_purchase_history_yet_ucf => 'لا يوجد تاريخ شراء بعد';
+
+  @override
+  String get start_shopping_to_see_your_orders_here =>
+      'ابدأ التسوق لرؤية طلباتك هنا';
+
+  @override
   String get no_address_is_added => 'لم يتم إضافة عناوين';
 
   @override
@@ -608,6 +624,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get grand_total_all_capital => 'المجموع الإجمالي';
+
+  @override
+  String get subtotal_ucf => 'المجموع الفرعي';
+
+  @override
+  String get grand_total_ucf => 'المجموع الإجمالي';
+
+  @override
+  String get price_details_ucf => 'تفاصيل السعر';
+
+  @override
+  String get no_discount_ucf => 'لا يوجد تخفيض';
 
   @override
   String get coupon_code_ucf => 'رمز الكوبون';
@@ -2152,7 +2180,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get back_ucf => 'Back';
 
   @override
-  String get no_notification_ucf => 'No Notification Found!';
+  String get no_notification_ucf => 'لا توجد إشعارات بعد';
+
+  @override
+  String get no_notification_subtitle_ucf =>
+      'سنُخبرك عند وجود تحديث بخصوص طلباتك.';
+
+  @override
+  String get delete_all_ucf => 'حذف الكل';
 
   @override
   String get already_have_account =>
@@ -2276,10 +2311,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nothing_selected => 'Nothing is Selected';
 
   @override
-  String get your_order => 'You Order ';
+  String get your_order => 'طلبك رقم #';
 
   @override
-  String get has_been => ' Has been ';
+  String get has_been => ' تم ';
 
   @override
   String get view_more => 'View More...';

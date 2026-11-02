@@ -214,6 +214,7 @@ class MiniProductCard extends StatefulWidget {
   bool? has_discount;
   bool? is_wholesale;
   var discount;
+  int? rating;
   MiniProductCard({
     super.key,
     this.id,
@@ -225,6 +226,7 @@ class MiniProductCard extends StatefulWidget {
     this.has_discount,
     this.is_wholesale = false,
     this.discount,
+    this.rating,
   });
 
   @override
@@ -252,7 +254,7 @@ class _MiniProductCardState extends State<MiniProductCard> {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 AspectRatio(
-                  aspectRatio: 1,
+                  aspectRatio: 1.3,
                   child: SizedBox(
                       width: double.infinity,
                       child: ClipRRect(
@@ -276,22 +278,85 @@ class _MiniProductCardState extends State<MiniProductCard> {
                         fontWeight: FontWeight.w400),
                   ),
                 ),
+                if ((widget.rating ?? 0) > 0)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(8, 0, 8, 4),
+                    child: Row(
+                      children: List.generate(
+                        5,
+                        (i) => Icon(
+                          i < widget.rating! ? Icons.star : Icons.star,
+                          size: 11,
+                          color: i < widget.rating!
+                              ? Colors.amber
+                              : Color.fromRGBO(224, 224, 225, 1),
+                        ),
+                      ),
+                    ),
+                  ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(8, 0, 8, 0),
-                  child: Text(
-                    SystemConfig.systemCurrency != null
-                        ? widget.main_price!.replaceAll(
-                            SystemConfig.systemCurrency!.code!,
-                            SystemConfig.systemCurrency!.symbol!)
-                        : widget.main_price!,
-                    maxLines: 1,
-                    style: TextStyle(
-                        color: Color(0xff000000),
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold),
+                  child: Row(
+                    children: [
+                      Text(
+                        SystemConfig.systemCurrency != null
+                            ? widget.main_price!.replaceAll(
+                                SystemConfig.systemCurrency!.code!,
+                                SystemConfig.systemCurrency!.symbol!)
+                            : widget.main_price!,
+                        maxLines: 1,
+                        style: TextStyle(
+                            color: Color(0xff000000),
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold),
+                      ),
+                      if (widget.has_discount == true &&
+                          widget.stroked_price != null)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 6.0),
+                          child: Text(
+                            SystemConfig.systemCurrency != null
+                                ? widget.stroked_price!.replaceAll(
+                                    SystemConfig.systemCurrency!.code!,
+                                    SystemConfig.systemCurrency!.symbol!)
+                                : widget.stroked_price!,
+                            maxLines: 1,
+                            style: TextStyle(
+                                decoration: TextDecoration.lineThrough,
+                                color: MyTheme.medium_grey,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ]),
+          if (widget.has_discount == true &&
+              widget.discount != null &&
+              widget.discount.toString().isNotEmpty)
+            Positioned(
+              top: 0,
+              right: 0,
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF590a10),
+                  borderRadius: BorderRadius.only(
+                    topRight: Radius.circular(10.0),
+                    bottomLeft: Radius.circular(10.0),
+                  ),
+                ),
+                child: Text(
+                  widget.discount.toString(),
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
         ]),
       ),
     );

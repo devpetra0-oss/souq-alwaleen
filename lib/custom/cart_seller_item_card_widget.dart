@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../helpers/system_config.dart';
 import '../my_theme.dart';
 import '../presenter/cart_provider.dart';
-import 'box_decorations.dart';
-import 'device_info.dart';
 class CartSellerItemCardWidget extends StatelessWidget {
   final int sellerIndex;
   final int itemIndex;
@@ -28,8 +26,8 @@ class CartSellerItemCardWidget extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
-              blurRadius: 14,
+              color: Colors.black.withOpacity(0.10),
+              blurRadius: 10,
               spreadRadius: 0.0,
               offset: const Offset(0.0, 4.0),
             ),
@@ -37,8 +35,9 @@ class CartSellerItemCardWidget extends StatelessWidget {
       child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            SizedBox(
-              width: DeviceInfo(context).width! / 4,
+            Expanded(
+              flex: 3,
+              child: SizedBox(
               height: 120,
               child: Stack(
                 fit: StackFit.expand,
@@ -78,9 +77,10 @@ class CartSellerItemCardWidget extends StatelessWidget {
                     ),
                 ],
               ),
+              ),
             ),
-            SizedBox(
-              width: DeviceInfo(context).width! / 3,
+            Expanded(
+              flex: 4,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14.0),
                 child: Column(
@@ -93,12 +93,12 @@ class CartSellerItemCardWidget extends StatelessWidget {
                       maxLines: 2,
                       style: const TextStyle(
                           color: Colors.black,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
                           height: 1.3),
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(top: 14.0),
+                      padding: const EdgeInsets.only(top: 10.0),
                       child: Row(
                         children: [
                           Text(
@@ -112,28 +112,97 @@ class CartSellerItemCardWidget extends StatelessWidget {
                             maxLines: 2,
                             style: const TextStyle(
                                 color: Colors.black,
-                                fontSize: 16,
+                                fontSize: 18,
                                 fontWeight: FontWeight.w700),
                           ),
                         ],
                       ),
                     ),
+                    if (_unitPriceLabel(cartItem) != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2.0),
+                        child: Text(
+                          _unitPriceLabel(cartItem)!,
+                          style: TextStyle(
+                            color: MyTheme.font_grey,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
             ),
             const Spacer(),
-
-            Container(
-              width: 32,
-              margin: showQuantityControls
-                  ? null
-                  : const EdgeInsets.only(right: 8.0),
-              child: Column(
-                mainAxisAlignment: showQuantityControls
-                    ? MainAxisAlignment.end
-                    : MainAxisAlignment.center,
+            Padding(
+              padding: const EdgeInsets.only(right: 10.0),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (showQuantityControls)
+                    Container(
+                      height: 36,
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xffF2F2F2),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              if (cartItem.auctionProduct == 0) {
+                                cartProvider.onQuantityDecrease(
+                                    context, sellerIndex, itemIndex);
+                              }
+                            },
+                            child: SizedBox(
+                              width: 36,
+                              height: 36,
+                              child: Icon(
+                                Icons.remove,
+                                color: cartItem.auctionProduct == 0
+                                    ? MyTheme.accent_color
+                                    : MyTheme.grey_153,
+                                size: 18,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: 26,
+                            child: Text(
+                              cartItem.quantity.toString(),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () {
+                              if (cartItem.auctionProduct == 0) {
+                                cartProvider.onQuantityIncrease(
+                                    context, sellerIndex, itemIndex);
+                              }
+                            },
+                            child: SizedBox(
+                              width: 36,
+                              height: 36,
+                              child: Icon(
+                                Icons.add,
+                                color: cartItem.auctionProduct == 0
+                                    ? MyTheme.accent_color
+                                    : MyTheme.soft_accent_color,
+                                size: 18,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  SizedBox(width: 6),
                   GestureDetector(
                     onTap: () async {
                       cartProvider.onPressDelete(
@@ -141,80 +210,38 @@ class CartSellerItemCardWidget extends StatelessWidget {
                         cartItem.id.toString(),
                       );
                     },
-                    child: Padding(
-                      padding: showQuantityControls
-                          ? const EdgeInsets.only(bottom: 14.0)
-                          : EdgeInsets.zero,
-                      child: Image.asset(
-                        'assets/trash.png',
-                        height: 16,
-                        color: MyTheme.delete_color,
+                    child: SizedBox(
+                      width: 36,
+                      height: 36,
+                      child: Center(
+                        child: Image.asset(
+                          'assets/trash.png',
+                          height: 16,
+                          color: MyTheme.delete_color,
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-            if (showQuantityControls)
-              Padding(
-                padding: const EdgeInsets.all(14.0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    GestureDetector(
-                      onTap: () {
-                        if (cartItem.auctionProduct == 0) {
-                          cartProvider.onQuantityIncrease(
-                              context, sellerIndex, itemIndex);
-                        }
-                      },
-                      child: Container(
-                        width: 24,
-                        height: 24,
-                        decoration:
-                        BoxDecorations.buildCartCircularButtonDecoration(),
-                        child: Icon(
-                          Icons.add,
-                          color: cartItem.auctionProduct == 0
-                              ? MyTheme.accent_color
-                              : MyTheme.soft_accent_color,
-                          size: 18,
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
-                      child: Text(
-                        cartItem.quantity.toString(),
-                        style: const TextStyle(
-                            color: Colors.black, fontSize: 16),
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        if (cartItem.auctionProduct == 0) {
-                          cartProvider.onQuantityDecrease(
-                              context, sellerIndex, itemIndex);
-                        }
-                      },
-                      child: Container(
-                        width: 24,
-                        height: 24,
-                        decoration:
-                        BoxDecorations.buildCartCircularButtonDecoration(),
-                        child: Icon(
-                          Icons.remove,
-                          color: cartItem.auctionProduct == 0
-                              ? MyTheme.accent_color
-                              : MyTheme.grey_153,
-                          size: 18,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              )
           ]),
     );
+  }
+
+  // cartItem.price is a line total for the current quantity (see
+  // CartProvider._rebaseItemPriceForQuantity) - derive a "unit x qty" caption
+  // instead of guessing at a separate unit-price field that doesn't exist.
+  String? _unitPriceLabel(dynamic cartItem) {
+    final qty = (cartItem.quantity ?? 0) as int;
+    if (qty <= 1) return null;
+    final raw = cartItem.price?.toString();
+    if (raw == null) return null;
+    final cleaned = raw.replaceAll(RegExp(r'[^0-9.]'), '');
+    final lineTotal = double.tryParse(cleaned);
+    if (lineTotal == null) return null;
+    final unit = lineTotal / qty;
+    final symbol = SystemConfig.systemCurrency?.symbol ?? '';
+    return '$symbol${unit.toStringAsFixed(2)} x $qty';
   }
 }

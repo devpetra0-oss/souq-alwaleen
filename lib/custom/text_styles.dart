@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 class TextStyles {
   static TextStyle buildAppBarTexStyle() {
     return TextStyle(
-        fontSize: 16,
+        fontSize: 20,
         color: MyTheme.dark_font_grey,
         fontWeight: FontWeight.w700);
   }

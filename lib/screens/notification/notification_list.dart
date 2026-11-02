@@ -43,6 +43,45 @@ class _NotificationListState extends State<NotificationList> {
     fetch();
   }
 
+  Future<void> _deleteSelected() async {
+    if (notificationIds.isEmpty) {
+      ToastComponent.showDialog(
+        LangText(context).local.nothing_selected,
+      );
+      return;
+    }
+    Loading.show(context);
+    var notificationResponse =
+        await NotificationRepository().notificationBulkDelete(
+      notificationIds,
+    );
+    Loading.close();
+    if (notificationResponse.result) {
+      ToastComponent.showDialog(notificationResponse.message);
+      resetAll();
+    }
+  }
+
+  Future<void> _deleteAll() async {
+    if (_notificationList.isEmpty) return;
+    final allIds = _notificationList.map((n) => n.id as String).toList();
+    Loading.show(context);
+    var notificationResponse =
+        await NotificationRepository().notificationBulkDelete(allIds);
+    Loading.close();
+    if (notificationResponse.result) {
+      ToastComponent.showDialog(notificationResponse.message);
+      resetAll();
+    }
+  }
+
+  void _onNotificationDeleted(String id) {
+    setState(() {
+      _notificationList.removeWhere((n) => n.id == id);
+      notificationIds.remove(id);
+    });
+  }
+
   @override
   void initState() {
     fetch();
@@ -71,35 +110,23 @@ class _NotificationListState extends State<NotificationList> {
                   value: 1,
                   child: Text(LangText(context).local.delete_selection),
                 ),
+                PopupMenuItem(
+                  value: 2,
+                  child: Text(LangText(context).local.delete_all_ucf),
+                ),
               ],
-              onSelected: (value) async {
-                // print('delete on selection');
-                // if empty list then return
-                if (notificationIds.isEmpty) {
-                  ToastComponent.showDialog(
-                    LangText(context).local.nothing_selected,
-                  );
-                  return;
-                }
-                // show loading and delete selected notification
-                Loading.show(context);
-                var notificationResponse = await NotificationRepository()
-                    .notificationBulkDelete(notificationIds);
-                Loading.close();
-                if (notificationResponse.result) {
-                  ToastComponent.showDialog(
-                    notificationResponse.message,
-                  );
-                }
-                // reset all list
-                if (notificationResponse.result) {
-                  resetAll();
+              onSelected: (value) {
+                if (value == 1) {
+                  _deleteSelected();
+                } else if (value == 2) {
+                  _deleteAll();
                 }
               },
             )
           ],
         ),
       ),
+      bottomNavigationBar: _buildSelectionToolbar(),
       body: SafeArea(
           child: _isFetching == false
               ? buildShowNotificationSection()
@@ -107,6 +134,48 @@ class _NotificationListState extends State<NotificationList> {
                   item_count: 10,
                   item_height: 60.0,
                 )),
+    );
+  }
+
+  Widget? _buildSelectionToolbar() {
+    if (notificationIds.isEmpty) return null;
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: Offset(0, -2),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
+          child: Row(
+            children: [
+              Text(
+                "${notificationIds.length} ${LangText(context).local.selected_ucf}",
+                style: TextStyle(
+                  color: MyTheme.dark_font_grey,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Spacer(),
+              TextButton.icon(
+                onPressed: _deleteSelected,
+                icon: Icon(Icons.delete_outline, color: Colors.red),
+                label: Text(
+                  LangText(context).local.delete_selection,
+                  style: TextStyle(color: Colors.red),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -122,7 +191,14 @@ class _NotificationListState extends State<NotificationList> {
                     height: 50,
                     width: DeviceInfo(context).width,
                     child: CheckboxListTile(
-                      title: Text(LangText(context).local.select_all),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      title: Text(
+                        LangText(context).local.select_all,
+                        style: TextStyle(
+                          color: MyTheme.dark_font_grey,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       value: isAllSelected,
                       onChanged: (bool? value) {
                         setState(() {
@@ -165,32 +241,55 @@ class _NotificationListState extends State<NotificationList> {
                           // for all checked
                           isChecked: _notificationList[index].isChecked,
                           onSelect: (String id, bool isChecked) {
-                            // print("id: $id, isChecked: $isChecked");
                             setState(() {
                               _notificationList[index].isChecked = isChecked;
-                              // isAllSelected = _notificationList.every(
-                              //     (notification) => notification.isChecked);
                             });
-                            // Define the onSelect function here
                             if (isChecked) {
-                              // If checkbox is checked, add the ID to your selected IDs list
                               notificationIds.add(id);
                             } else {
-                              // If checkbox is unchecked, remove the ID from your selected IDs list
                               notificationIds.remove(id);
                             }
-                            // Optionally, you can perform any other actions based on the selection
-                            print(notificationIds);
                           },
+                          onDeleted: _onNotificationDeleted,
                         );
                       },
                     ),
                   )
-                : Center(
-                    child: Text(
-                    LangText(context).local.no_notification_ucf,
-                  )),
+                : Expanded(child: _buildEmptyState()),
           ],
         ));
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.notifications_none,
+              size: 56,
+              color: MyTheme.medium_grey,
+            ),
+            SizedBox(height: 14),
+            Text(
+              LangText(context).local.no_notification_ucf,
+              style: TextStyle(
+                color: MyTheme.dark_font_grey,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            SizedBox(height: 6),
+            Text(
+              LangText(context).local.no_notification_subtitle_ucf,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: MyTheme.font_grey, fontSize: 13),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

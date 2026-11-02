@@ -1,4 +1,5 @@
 import 'package:active_ecommerce_cms_demo_app/custom/box_decorations.dart';
+import 'package:active_ecommerce_cms_demo_app/custom/status_badge.dart';
 import 'package:active_ecommerce_cms_demo_app/custom/useful_elements.dart';
 import 'package:active_ecommerce_cms_demo_app/helpers/main_helpers.dart';
 import 'package:active_ecommerce_cms_demo_app/helpers/shared_value_helper.dart';
@@ -8,6 +9,7 @@ import 'package:active_ecommerce_cms_demo_app/screens/main.dart';
 import 'package:active_ecommerce_cms_demo_app/screens/orders/order_details.dart';
 import 'package:flutter/material.dart';
 import 'package:active_ecommerce_cms_demo_app/l10n/app_localizations.dart';
+import 'package:intl/intl.dart' as intl;
 import 'package:one_context/one_context.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -76,9 +78,6 @@ class _OrderListState extends State<OrderList> {
   PaymentStatus? _selectedPaymentStatus;
   DeliveryStatus? _selectedDeliveryStatus;
 
-  List<DropdownMenuItem<PaymentStatus>>? _dropdownPaymentStatusItems;
-  List<DropdownMenuItem<DeliveryStatus>>? _dropdownDeliveryStatusItems;
-
   //------------------------------------
   final List<dynamic> _orderList = [];
   bool _isInitial = true;
@@ -116,27 +115,15 @@ class _OrderListState extends State<OrderList> {
   }
 
   init() {
-    _dropdownPaymentStatusItems = buildDropdownPaymentStatusItems(
-      _paymentStatusList,
+    _selectedPaymentStatus = _paymentStatusList.firstWhere(
+      (item) => item.option_key == _defaultPaymentStatusKey,
+      orElse: () => _paymentStatusList.first,
     );
 
-    _dropdownDeliveryStatusItems = buildDropdownDeliveryStatusItems(
-      _deliveryStatusList,
+    _selectedDeliveryStatus = _deliveryStatusList.firstWhere(
+      (item) => item.option_key == _defaultDeliveryStatusKey,
+      orElse: () => _deliveryStatusList.first,
     );
-
-    for (int x = 0; x < _dropdownPaymentStatusItems!.length; x++) {
-      if (_dropdownPaymentStatusItems![x].value!.option_key ==
-          _defaultPaymentStatusKey) {
-        _selectedPaymentStatus = _dropdownPaymentStatusItems![x].value;
-      }
-    }
-
-    for (int x = 0; x < _dropdownDeliveryStatusItems!.length; x++) {
-      if (_dropdownDeliveryStatusItems![x].value!.option_key ==
-          _defaultDeliveryStatusKey) {
-        _selectedDeliveryStatus = _dropdownDeliveryStatusItems![x].value;
-      }
-    }
   }
 
   reset() {
@@ -157,19 +144,7 @@ class _OrderListState extends State<OrderList> {
   Future<void> _onRefresh() async {
     reset();
     resetFilterKeys();
-    for (int x = 0; x < _dropdownPaymentStatusItems!.length; x++) {
-      if (_dropdownPaymentStatusItems![x].value!.option_key ==
-          _defaultPaymentStatusKey) {
-        _selectedPaymentStatus = _dropdownPaymentStatusItems![x].value;
-      }
-    }
-
-    for (int x = 0; x < _dropdownDeliveryStatusItems!.length; x++) {
-      if (_dropdownDeliveryStatusItems![x].value!.option_key ==
-          _defaultDeliveryStatusKey) {
-        _selectedDeliveryStatus = _dropdownDeliveryStatusItems![x].value;
-      }
-    }
+    init();
     setState(() {});
     fetchData();
   }
@@ -194,27 +169,6 @@ class _OrderListState extends State<OrderList> {
       _showLoadingContainer = false;
     }
     setState(() {});
-  }
-
-  List<DropdownMenuItem<PaymentStatus>> buildDropdownPaymentStatusItems(
-    List paymentStatusList,
-  ) {
-    List<DropdownMenuItem<PaymentStatus>> items = [];
-    for (PaymentStatus item in paymentStatusList as Iterable<PaymentStatus>) {
-      items.add(DropdownMenuItem(value: item, child: Text(item.name)));
-    }
-    return items;
-  }
-
-  List<DropdownMenuItem<DeliveryStatus>> buildDropdownDeliveryStatusItems(
-    List deliveryStatusList,
-  ) {
-    List<DropdownMenuItem<DeliveryStatus>> items = [];
-    for (DeliveryStatus item
-        in deliveryStatusList as Iterable<DeliveryStatus>) {
-      items.add(DropdownMenuItem(value: item, child: Text(item.name)));
-    }
-    return items;
   }
 
   @override
@@ -270,64 +224,24 @@ class _OrderListState extends State<OrderList> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 0),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Container(
-            decoration: BoxDecorations.buildBoxDecoration_1(),
-            padding: EdgeInsets.symmetric(horizontal: 14),
-            height: 36,
-            width: MediaQuery.of(context).size.width * .4,
-            child: DropdownButton<PaymentStatus>(
-              dropdownColor: Colors.white,
-              borderRadius: BorderRadius.circular(6),
-              icon: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: Icon(Icons.expand_more, color: Colors.black54),
-              ),
-              hint: Text(
-                AppLocalizations.of(context)!.all_payments_ucf,
-                style: TextStyle(color: MyTheme.font_grey, fontSize: 12),
-              ),
-              iconSize: 14,
-              underline: SizedBox(),
-              value: _selectedPaymentStatus,
-              items: _dropdownPaymentStatusItems,
-              onChanged: (PaymentStatus? selectedFilter) {
-                setState(() {
-                  _selectedPaymentStatus = selectedFilter;
-                });
-                reset();
-                fetchData();
-              },
+          Expanded(
+            child: buildFilterChip(
+              label: AppLocalizations.of(context)!.payment_status_ucf,
+              valueLabel:
+                  _selectedPaymentStatus?.name ??
+                  AppLocalizations.of(context)!.all_ucf,
+              onTap: () => showPaymentStatusFilterSheet(context),
             ),
           ),
-          Container(
-            decoration: BoxDecorations.buildBoxDecoration_1(),
-            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            height: 36,
-            width: MediaQuery.of(context).size.width * .4,
-            child: DropdownButton<DeliveryStatus>(
-              dropdownColor: Colors.white,
-              borderRadius: BorderRadius.circular(6),
-              icon: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: Icon(Icons.expand_more, color: Colors.black54),
-              ),
-              hint: Text(
-                AppLocalizations.of(context)!.all_deliveries_ucf,
-                style: TextStyle(color: MyTheme.font_grey, fontSize: 12),
-              ),
-              iconSize: 14,
-              underline: SizedBox(),
-              value: _selectedDeliveryStatus,
-              items: _dropdownDeliveryStatusItems,
-              onChanged: (DeliveryStatus? selectedFilter) {
-                setState(() {
-                  _selectedDeliveryStatus = selectedFilter;
-                });
-                reset();
-                fetchData();
-              },
+          SizedBox(width: 10),
+          Expanded(
+            child: buildFilterChip(
+              label: AppLocalizations.of(context)!.delivery_status_ucf,
+              valueLabel:
+                  _selectedDeliveryStatus?.name ??
+                  AppLocalizations.of(context)!.all_ucf,
+              onTap: () => showDeliveryStatusFilterSheet(context),
             ),
           ),
         ],
@@ -335,9 +249,145 @@ class _OrderListState extends State<OrderList> {
     );
   }
 
+  Widget buildFilterChip({
+    required String label,
+    required String valueLabel,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: MyTheme.light_grey,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          children: [
+            Flexible(
+              child: Text(
+                "$label: ",
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: MyTheme.font_grey, fontSize: 12),
+              ),
+            ),
+            Flexible(
+              child: Text(
+                valueLabel,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: MyTheme.dark_font_grey,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            SizedBox(width: 4),
+            Icon(Icons.expand_more, color: MyTheme.font_grey, size: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  showPaymentStatusFilterSheet(BuildContext context) {
+    showFilterSheet<PaymentStatus>(
+      context: context,
+      title: AppLocalizations.of(context)!.payment_status_ucf,
+      options: _paymentStatusList,
+      selected: _selectedPaymentStatus,
+      labelOf: (option) => option.name,
+      onSelect: (option) {
+        setState(() {
+          _selectedPaymentStatus = option;
+        });
+        reset();
+        fetchData();
+      },
+    );
+  }
+
+  showDeliveryStatusFilterSheet(BuildContext context) {
+    showFilterSheet<DeliveryStatus>(
+      context: context,
+      title: AppLocalizations.of(context)!.delivery_status_ucf,
+      options: _deliveryStatusList,
+      selected: _selectedDeliveryStatus,
+      labelOf: (option) => option.name,
+      onSelect: (option) {
+        setState(() {
+          _selectedDeliveryStatus = option;
+        });
+        reset();
+        fetchData();
+      },
+    );
+  }
+
+  showFilterSheet<T>({
+    required BuildContext context,
+    required String title,
+    required List<T> options,
+    required T? selected,
+    required String Function(T) labelOf,
+    required void Function(T) onSelect,
+  }) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: MyTheme.dark_font_grey,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              ...options.map((option) {
+                final bool isSelected = option == selected;
+                return ListTile(
+                  title: Text(
+                    labelOf(option),
+                    style: TextStyle(
+                      color: MyTheme.dark_font_grey,
+                      fontWeight:
+                          isSelected ? FontWeight.w600 : FontWeight.normal,
+                    ),
+                  ),
+                  trailing:
+                      isSelected
+                          ? Icon(Icons.check, color: MyTheme.accent_color)
+                          : null,
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    onSelect(option);
+                  },
+                );
+              }),
+              SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   buildAppBar(BuildContext context) {
     return PreferredSize(
-      preferredSize: Size.fromHeight(104.0),
+      preferredSize: Size.fromHeight(108.0),
       child: AppBar(
         centerTitle: false,
         backgroundColor: MyTheme.mainColor,
@@ -354,8 +404,8 @@ class _OrderListState extends State<OrderList> {
                 padding:
                     MediaQuery.of(context).viewPadding.top >
                             30 //MediaQuery.of(context).viewPadding.top is the statusbar height, with a notch phone it results almost 50, without a notch it shows 24.0.For safety we have checked if its greater than thirty
-                        ? const EdgeInsets.only(top: 36.0)
-                        : const EdgeInsets.only(top: 14.0),
+                        ? const EdgeInsets.only(top: 36.0, bottom: 10.0)
+                        : const EdgeInsets.only(top: 14.0, bottom: 10.0),
                 child: buildTopAppBarContainer(),
               ),
               buildBottomAppBar(context),
@@ -474,96 +524,38 @@ class _OrderListState extends State<OrderList> {
         ),
       );
     } else if (_totalData == 0) {
-      return Center(
-        child: Text(AppLocalizations.of(context)!.no_data_is_available),
-      );
+      return buildEmptyState();
     } else {
       return Container(); // should never be happening
     }
   }
 
-  buildOrderListItemCard(int index) {
-    return Container(
-      decoration: BoxDecorations.buildBoxDecoration_1(),
+  Widget buildEmptyState() {
+    return Center(
       child: Padding(
-        padding: const EdgeInsets.all(14.0),
+        padding: const EdgeInsets.symmetric(horizontal: 32.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                _orderList[index].code,
-                style: TextStyle(
-                  color: MyTheme.accent_color,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
+            Icon(
+              Icons.inventory_2_outlined,
+              size: 56,
+              color: MyTheme.medium_grey,
+            ),
+            SizedBox(height: 14),
+            Text(
+              AppLocalizations.of(context)!.no_purchase_history_yet_ucf,
+              style: TextStyle(
+                color: MyTheme.dark_font_grey,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4.0),
-              child: Row(
-                children: [
-                  Text(
-                    _orderList[index].date,
-                    style: TextStyle(
-                      color: MyTheme.dark_font_grey,
-                      fontSize: 12,
-                    ),
-                  ),
-                  Spacer(),
-                  Text(
-                    convertPrice(_orderList[index].grand_total),
-                    style: TextStyle(
-                      color: MyTheme.accent_color,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4.0),
-              child: Row(
-                children: [
-                  Text(
-                    "${AppLocalizations.of(context)!.payment_status_ucf} - ",
-                    style: TextStyle(
-                      color: MyTheme.dark_font_grey,
-                      fontSize: 12,
-                    ),
-                  ),
-                  Text(
-                    _orderList[index].payment_status_string,
-                    style: TextStyle(
-                      color:
-                          _orderList[index].payment_status == "paid"
-                              ? Colors.green
-                              : MyTheme.accent_color,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Row(
-              children: [
-                Text(
-                  "${AppLocalizations.of(context)!.delivery_status_ucf} -",
-                  style: TextStyle(color: MyTheme.dark_font_grey, fontSize: 12),
-                ),
-                Text(
-                  _orderList[index].delivery_status_string,
-                  style: TextStyle(
-                    color: MyTheme.dark_font_grey,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
+            SizedBox(height: 6),
+            Text(
+              AppLocalizations.of(context)!.start_shopping_to_see_your_orders_here,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: MyTheme.font_grey, fontSize: 13),
             ),
           ],
         ),
@@ -571,20 +563,80 @@ class _OrderListState extends State<OrderList> {
     );
   }
 
-  Container buildPaymentStatusCheckContainer(String paymentStatus) {
+  String _shortOrderNumber(String code) {
+    final parts = code.split('-');
+    return parts.length > 1 ? parts.last : code;
+  }
+
+  String _formatOrderDate(String rawDate) {
+    try {
+      return intl.DateFormat(
+        'd MMM yyyy',
+      ).format(intl.DateFormat('dd-MM-yyyy').parseStrict(rawDate));
+    } catch (_) {
+      return rawDate;
+    }
+  }
+
+  buildOrderListItemCard(int index) {
+    final order = _orderList[index];
     return Container(
-      height: 16,
-      width: 16,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16.0),
-        color: paymentStatus == "paid" ? Colors.green : MyTheme.accent_color,
-      ),
+      decoration: BoxDecorations.buildBoxDecoration_with_shadow(
+        radius: 14,
+      ).copyWith(border: Border.all(color: MyTheme.light_grey, width: 1)),
       child: Padding(
-        padding: const EdgeInsets.all(3),
-        child: Icon(
-          paymentStatus == "paid" ? Icons.check : Icons.check,
-          color: Colors.white,
-          size: 10,
+        padding: const EdgeInsets.all(14.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    "${AppLocalizations.of(context)!.order_ucf} ${_shortOrderNumber(order.code)}",
+                    style: TextStyle(
+                      color: MyTheme.dark_font_grey,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Text(
+                  convertPrice(order.grand_total),
+                  style: TextStyle(
+                    color: MyTheme.accent_color,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4.0, bottom: 10.0),
+              child: Text(
+                _formatOrderDate(order.date),
+                style: TextStyle(
+                  color: MyTheme.font_grey,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                StatusBadge(
+                  label: order.payment_status_string,
+                  color: StatusBadge.paymentColor(order.payment_status),
+                ),
+                SizedBox(width: 8),
+                StatusBadge(
+                  label: order.delivery_status_string,
+                  color: StatusBadge.deliveryColor(order.delivery_status),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
