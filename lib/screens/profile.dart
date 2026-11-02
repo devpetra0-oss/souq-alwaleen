@@ -18,7 +18,6 @@ import 'package:active_ecommerce_cms_demo_app/screens/blog_list_screen.dart';
 import 'package:active_ecommerce_cms_demo_app/screens/classified_ads/classified_ads.dart';
 import 'package:active_ecommerce_cms_demo_app/screens/classified_ads/my_classified_ads.dart';
 import 'package:active_ecommerce_cms_demo_app/screens/coupon/coupons.dart';
-import 'package:active_ecommerce_cms_demo_app/screens/digital_product/digital_products.dart';
 import 'package:active_ecommerce_cms_demo_app/screens/filter.dart';
 import 'package:active_ecommerce_cms_demo_app/screens/product/last_view_product.dart';
 import 'package:active_ecommerce_cms_demo_app/screens/product/top_selling_products.dart';
@@ -41,13 +40,11 @@ import 'change_language.dart';
 import 'chat/messenger_list.dart';
 import 'club_point.dart';
 import 'currency_change.dart';
-import 'digital_product/purchased_digital_produts.dart';
 
 import 'followed_sellers.dart';
 import 'notification/notification_list.dart';
 import 'orders/order_list.dart';
 import 'profile_edit.dart';
-import 'uploads/upload_file.dart';
 import 'wallet.dart';
 import 'wishlist/wishlist.dart';
 
@@ -379,21 +376,6 @@ class _ProfileState extends State<Profile> {
               Divider(thickness: 1, color: MyTheme.light_grey),
             ],
           ),
-          buildBottomVerticalCardListItem(
-            "assets/download.png",
-            LangText(context).local.all_digital_products_ucf,
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) {
-                    return DigitalProducts();
-                  },
-                ),
-              );
-            },
-          ),
-          Divider(thickness: 1, color: MyTheme.light_grey),
           buildBottomVerticalCardListItem(
             "assets/coupon.png",
             LangText(context).local.coupons_ucf,
@@ -1038,39 +1020,6 @@ class _ProfileState extends State<Profile> {
                 }
                     : () => null,
               ),
-
-          buildSettingAndAddonsHorizontalMenuItem(
-            "assets/download.png",
-            AppLocalizations.of(context)!.downloads_ucf,
-            is_logged_in.$
-                ? () {
-              Navigator.push(
-                context,
-                PageAnimation.fadeRoute(PurchasedDigitalProducts()),
-              );
-            }
-                : () => null,
-          ),
-          buildSettingAndAddonsHorizontalMenuItem(
-            "assets/upload.png",
-            "Upload file",
-            is_logged_in.$
-                ? () async {
-              String purpose =
-                  "To upload files, the app needs access to your device's storage.";
-              bool userAgreed = await _showPermissionDialog(context, purpose);
-
-              if (userAgreed) {
-                Navigator.push(
-                  context,
-                  PageAnimation.fadeRoute(UploadFile()),
-                );
-              } else {
-                ToastComponent.showDialog("Permission is required to upload files.");
-              }
-            }
-                : () => null,
-          ),
 
         ],
       ),
