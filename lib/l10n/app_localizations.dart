@@ -4196,6 +4196,30 @@ abstract class AppLocalizations {
   /// **'Code'**
   String get code;
 
+  /// No description provided for @coupon_on_all_orders.
+  ///
+  /// In en, this message translates to:
+  /// **'On all orders'**
+  String get coupon_on_all_orders;
+
+  /// No description provided for @coupon_on_orders_above.
+  ///
+  /// In en, this message translates to:
+  /// **'On orders above {amount}'**
+  String coupon_on_orders_above(String amount);
+
+  /// No description provided for @coupon_up_to.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {amount}'**
+  String coupon_up_to(String amount);
+
+  /// No description provided for @coupon_valid_until.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String coupon_valid_until(String date);
+
   /// No description provided for @in_house_products_ucf.
   ///
   /// In en, this message translates to:

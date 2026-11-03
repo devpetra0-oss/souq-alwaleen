@@ -1,6 +1,9 @@
 import 'package:active_ecommerce_cms_demo_app/data_model/product_mini_response.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:active_ecommerce_cms_demo_app/data_model/coupon_list_response.dart';
+import 'package:active_ecommerce_cms_demo_app/helpers/system_config.dart';
 import 'package:active_ecommerce_cms_demo_app/l10n/app_localizations.dart';
 
 import '../../custom/lang_text.dart';
@@ -246,7 +249,53 @@ class _CouponsState extends State<Coupons> {
     );
   }
 
+  double? _parseAmount(String? value) {
+    if (value == null) return null;
+    return double.tryParse(value.replaceAll(RegExp(r'[^0-9.]'), ''));
+  }
+
+  // Info lines for cart-base ("total orders") coupons, built from API data.
+  Widget buildCartCouponInfo(int index) {
+    final CouponData coupon = _couponsList[index];
+    final l10n = AppLocalizations.of(context)!;
+    final TextStyle style = TextStyle(color: Colors.white, fontSize: 11);
+    final List<String> lines = [];
+
+    final String? minBuyRaw = coupon.couponDiscountDetails?.minBuy;
+    final double? minBuy = _parseAmount(minBuyRaw);
+    if (minBuy != null && minBuy > 0) {
+      lines.add(l10n.coupon_on_orders_above(convertPrice(minBuyRaw!)));
+    } else {
+      lines.add(l10n.coupon_on_all_orders);
+    }
+
+    final double? maxDiscount =
+        _parseAmount(coupon.couponDiscountDetails?.maxDiscount);
+    if (coupon.discountType == "percent" &&
+        maxDiscount != null &&
+        maxDiscount > 0) {
+      final String symbol = SystemConfig.systemCurrency?.symbol ?? '';
+      lines.add(l10n.coupon_up_to("$symbol${maxDiscount.toStringAsFixed(2)}"));
+    }
+
+    if (coupon.endDate != null) {
+      final String locale = Localizations.localeOf(context).toString();
+      final String date = DateFormat('d MMM y', locale).format(
+        DateTime.fromMillisecondsSinceEpoch(coupon.endDate! * 1000),
+      );
+      lines.add(l10n.coupon_valid_until(date));
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [for (final line in lines) Text(line, style: style)],
+    );
+  }
+
   Widget buildProductImageList(int index) {
+    if (_couponsList[index].couponType == "cart_base") {
+      return buildCartCouponInfo(index);
+    }
     return FutureBuilder(
       future: CouponRepository().getCouponProductList(
         id: _couponsList[index].id!,

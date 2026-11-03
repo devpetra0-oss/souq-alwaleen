@@ -2110,6 +2110,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get code => 'Code';
 
   @override
+  String get coupon_on_all_orders => 'On all orders';
+
+  @override
+  String coupon_on_orders_above(String amount) {
+    return 'On orders above $amount';
+  }
+
+  @override
+  String coupon_up_to(String amount) {
+    return 'Up to $amount';
+  }
+
+  @override
+  String coupon_valid_until(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
   String get in_house_products_ucf => 'In House Products';
 
   @override

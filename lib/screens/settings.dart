@@ -80,17 +80,19 @@ class _SettingsState extends State<Settings> {
             },
           ),
           Divider(thickness: 1, color: MyTheme.light_grey),
-          buildBottomVerticalCardListItem(
-            "assets/currency.png",
-            AppLocalizations.of(context)!.currency_ucf,
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => CurrencyChange()),
-              );
-            },
-          ),
-          Divider(thickness: 1, color: MyTheme.light_grey),
+          if (false) ...[
+            buildBottomVerticalCardListItem(
+              "assets/currency.png",
+              AppLocalizations.of(context)!.currency_ucf,
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => CurrencyChange()),
+                );
+              },
+            ),
+            Divider(thickness: 1, color: MyTheme.light_grey),
+          ],
           buildBottomVerticalCardListItem(
             "assets/edit.png",
             AppLocalizations.of(context)!.edit_profile_ucf,

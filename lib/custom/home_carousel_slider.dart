@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:active_ecommerce_cms_demo_app/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app_config.dart';
 import '../helpers/shimmer_helper.dart';
@@ -34,6 +35,35 @@ class _HomeCarouselSliderState extends State<HomeCarouselSlider> {
         );
       }
     });
+  }
+
+  void _onSlideTap(BuildContext context, String? rawUrl) {
+    final String url = rawUrl?.trim() ?? '';
+    if (url.isEmpty) return;
+
+    final Uri? uri = Uri.tryParse(url);
+    if (uri == null) return;
+
+    final bool isExternal =
+        uri.hasAuthority && !uri.host.endsWith(AppConfig.DOMAIN_PATH);
+    if (isExternal) {
+      launchUrl(uri, mode: LaunchMode.externalApplication);
+      return;
+    }
+
+    final String path = url.split(AppConfig.DOMAIN_PATH).last;
+    if (path.isEmpty) return;
+    // Drop a trailing slash (e.g. "/categories/") so it matches the route.
+    final Uri parsed = Uri.parse(path);
+    final String cleanPath =
+        parsed.path.length > 1 && parsed.path.endsWith('/')
+            ? parsed.path.substring(0, parsed.path.length - 1)
+            : parsed.path;
+    final String target = parsed.replace(path: cleanPath).toString();
+    final router = GoRouter.of(context);
+    // Do nothing (instead of showing a router error) for unknown routes.
+    if (router.configuration.findMatch(Uri.parse(target)).isError) return;
+    router.go(target);
   }
 
   @override
@@ -76,15 +106,15 @@ class _HomeCarouselSliderState extends State<HomeCarouselSlider> {
             itemCount: items.length * 10000,
             itemBuilder: (context, index) {
               final i = items[index % items.length];
+              final bool hasUrl = i.url != null && i.url!.trim().isNotEmpty;
               return SizedBox(
                 width: double.infinity,
-                child: InkWell(
-                  onTap: () {
-                    final url = i.url?.split(AppConfig.DOMAIN_PATH).last ?? '';
-                    GoRouter.of(context).go(url);
-                  },
-                  child: AIZImage.radiusImage(i.photo, 0),
-                ),
+                child: hasUrl
+                    ? InkWell(
+                        onTap: () => _onSlideTap(context, i.url),
+                        child: AIZImage.radiusImage(i.photo, 0),
+                      )
+                    : AIZImage.radiusImage(i.photo, 0),
               );
             },
           ),

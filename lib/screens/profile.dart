@@ -750,6 +750,7 @@ class _ProfileState extends State<Profile> {
               );
             },
           ),
+          if (false)
           InkWell(
             onTap: () {
               Navigator.push(

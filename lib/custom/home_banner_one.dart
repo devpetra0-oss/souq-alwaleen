@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:active_ecommerce_cms_demo_app/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../app_config.dart';
 import '../helpers/shimmer_helper.dart';
 import '../my_theme.dart';
 import '../presenter/home_presenter.dart';
@@ -46,7 +48,38 @@ class _HomeBannerOneState extends State<HomeBannerOne> {
     super.dispose();
   }
 
+  void _onBannerTap(BuildContext context, String? rawUrl) {
+    final String url = rawUrl?.trim() ?? '';
+    if (url.isEmpty) return;
+
+    final Uri? uri = Uri.tryParse(url);
+    if (uri == null) return;
+
+    final bool isExternal =
+        uri.hasAuthority && !uri.host.endsWith(AppConfig.DOMAIN_PATH);
+    if (isExternal) {
+      launchUrl(uri, mode: LaunchMode.externalApplication);
+      return;
+    }
+
+    final String path = url.split(AppConfig.DOMAIN_PATH).last;
+    if (path.isEmpty) return;
+    // Drop a trailing slash (e.g. "/categories/") so it matches the route.
+    final Uri parsed = Uri.parse(path);
+    final String cleanPath =
+        parsed.path.length > 1 && parsed.path.endsWith('/')
+            ? parsed.path.substring(0, parsed.path.length - 1)
+            : parsed.path;
+    final String target = parsed.replace(path: cleanPath).toString();
+    final router = GoRouter.of(context);
+    // Do nothing for paths that are not in the router table.
+    if (router.configuration.findMatch(Uri.parse(target)).isError) return;
+    router.go(target);
+  }
+
   Widget _buildItem(BuildContext context, dynamic bannerItem) {
+    final String? bannerUrl = bannerItem.url;
+    final bool hasUrl = bannerUrl != null && bannerUrl.trim().isNotEmpty;
     return Padding(
       padding: const EdgeInsets.only(left: 12, right: 0, top: 0, bottom: 10),
       child: Container(
@@ -65,36 +98,7 @@ class _HomeBannerOneState extends State<HomeBannerOne> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(10),
           child: InkWell(
-            onTap: () {
-              final String? fullUrl = bannerItem.url;
-              if (fullUrl == null || fullUrl.isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('No link available')),
-                );
-                return;
-              }
-              try {
-                final Uri uri = Uri.parse(fullUrl);
-                if (uri.pathSegments.isNotEmpty) {
-                  final String slug = uri.pathSegments.last;
-                  if (uri.path.contains('/category/')) {
-                    GoRouter.of(context).push('/category/$slug');
-                  } else if (uri.path.contains('/product/')) {
-                    GoRouter.of(context).push('/product/$slug');
-                  } else if (uri.path.contains('/brand/')) {
-                    GoRouter.of(context).push('/brand/$slug');
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Unknown link type')),
-                    );
-                  }
-                }
-              } catch (e) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Invalid link: $e')),
-                );
-              }
-            },
+            onTap: hasUrl ? () => _onBannerTap(context, bannerItem.url) : null,
             child: AIZImage.radiusImage(bannerItem.photo, 6),
           ),
         ),

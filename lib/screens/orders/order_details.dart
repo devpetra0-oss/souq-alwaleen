@@ -1484,6 +1484,19 @@ class _OrderDetailsState extends State<OrderDetails> {
       ),
       elevation: 0.0,
       titleSpacing: 0,
+      actions: [
+        IconButton(
+          icon: Icon(CupertinoIcons.xmark, color: MyTheme.dark_grey),
+          onPressed: () {
+            // Go straight to Home (a fresh Main starts on the Home tab) and
+            // clear the stack, whether opened from the list or a notification.
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(builder: (context) => Main()),
+              (route) => false,
+            );
+          },
+        ),
+      ],
     );
   }
 

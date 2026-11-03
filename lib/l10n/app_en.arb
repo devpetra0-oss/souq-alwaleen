@@ -723,6 +723,31 @@
     "store_to_get": "Store to get",
     "off_on_total_orders": "OFF on total orders",
     "code": "Code",
+    "coupon_on_all_orders": "On all orders",
+    "coupon_on_orders_above": "On orders above {amount}",
+    "@coupon_on_orders_above": {
+      "placeholders": {
+        "amount": {
+          "type": "String"
+        }
+      }
+    },
+    "coupon_up_to": "Up to {amount}",
+    "@coupon_up_to": {
+      "placeholders": {
+        "amount": {
+          "type": "String"
+        }
+      }
+    },
+    "coupon_valid_until": "Valid until {date}",
+    "@coupon_valid_until": {
+      "placeholders": {
+        "date": {
+          "type": "String"
+        }
+      }
+    },
     "in_house_products_ucf": "In House Products",
     "coupon_products_ucf": "Coupon Products",
      "loading_coupons_ucf": "Loading Coupons ...",
