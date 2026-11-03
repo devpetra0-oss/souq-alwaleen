@@ -1,4 +1,8 @@
 import 'package:active_ecommerce_cms_demo_app/custom/btn.dart';
+import 'package:active_ecommerce_cms_demo_app/custom/loading.dart';
+import 'package:active_ecommerce_cms_demo_app/data_model/brand_response.dart';
+import 'package:active_ecommerce_cms_demo_app/screens/brand_products.dart';
+import 'package:active_ecommerce_cms_demo_app/screens/product/product_details.dart';
 import 'package:active_ecommerce_cms_demo_app/custom/toast_component.dart';
 import 'package:active_ecommerce_cms_demo_app/custom/useful_elements.dart';
 import 'package:active_ecommerce_cms_demo_app/helpers/reg_ex_inpur_formatter.dart';
@@ -105,6 +109,69 @@ class _FilterState extends State<Filter> {
   bool _showShopLoadingContainer = false;
 
   //----------------------------------------
+
+  bool _suggestionBusy = false;
+
+  // Fills the search box and runs the normal search (the original behavior).
+  void _searchFromSuggestion(dynamic suggestion) {
+    _searchController.text = suggestion.query;
+    _searchKey = suggestion.query;
+    setState(() {});
+    _onSearchSubmit();
+  }
+
+  Future<void> _onSuggestionSelected(dynamic suggestion) async {
+    if (_suggestionBusy) return; // guard against double taps
+
+    if (suggestion.type == "brand" && suggestion.id != null) {
+      Brands? brand;
+      for (final b in [..._filterBrandList, ..._brandList]) {
+        if (b.id == suggestion.id && (b.slug ?? "").isNotEmpty) {
+          brand = b;
+          break;
+        }
+      }
+      final String? brandSlug = brand?.slug;
+      if (brandSlug != null) {
+        Navigator.push(context, MaterialPageRoute(builder: (context) {
+          return BrandProducts(slug: brandSlug);
+        }));
+        return;
+      }
+    } else if (suggestion.type == "product" && suggestion.id != null) {
+      _suggestionBusy = true;
+      Loading.show(context);
+      String? slug;
+      try {
+        // The suggestion has no slug, so find the product by id in the
+        // existing search results for its name.
+        final res = await ProductRepository().getFilteredProducts(
+          name: suggestion.query,
+        );
+        for (final p in res.products ?? []) {
+          if (p.id == suggestion.id && (p.slug ?? "").isNotEmpty) {
+            slug = p.slug;
+            break;
+          }
+        }
+      } catch (_) {
+        // Fall back to the normal search below.
+      }
+      Loading.close();
+      _suggestionBusy = false;
+      if (!mounted) return;
+      if (slug != null) {
+        final String productSlug = slug;
+        Navigator.push(context, MaterialPageRoute(builder: (context) {
+          return ProductDetails(slug: productSlug);
+        }));
+        return;
+      }
+    }
+
+    // Plain "search" entries, unmatched products/brands, other types.
+    _searchFromSuggestion(suggestion);
+  }
 
   fetchFilteredBrands() async {
     var filteredBrandResponse = await BrandRepository().getFilterPageBrands();
@@ -770,10 +837,7 @@ class _FilterState extends State<Filter> {
                         );
                       },
                       onSelected: (dynamic suggestion) {
-                        _searchController.text = suggestion.query;
-                        _searchKey = suggestion.query;
-                        setState(() {});
-                        _onSearchSubmit();
+                        _onSuggestionSelected(suggestion);
                       },
                       builder: (context, controller, focusNode) {
                         return TextField(
