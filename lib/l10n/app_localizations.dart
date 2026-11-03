@@ -500,6 +500,12 @@ abstract class AppLocalizations {
   /// **'No payment method is added'**
   String get no_payment_method_is_added;
 
+  /// No description provided for @repayment_no_method_available.
+  ///
+  /// In en, this message translates to:
+  /// **'No online payment method is available for this order right now. Please contact support, or cancel this order and place it again.'**
+  String get repayment_no_method_available;
+
   /// No description provided for @please_choose_one_option_to_pay.
   ///
   /// In en, this message translates to:
@@ -865,6 +871,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment Cancelled'**
   String get payment_cancelled_ucf;
+
+  /// No description provided for @payment_failed_cart_restored.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment was not completed. Your items are back in your cart. The unpaid order is still in your orders, you can cancel it there.'**
+  String get payment_failed_cart_restored;
+
+  /// No description provided for @payment_failed_some_items_not_added.
+  ///
+  /// In en, this message translates to:
+  /// **'Some items could not be added back.'**
+  String get payment_failed_some_items_not_added;
+
+  /// No description provided for @payment_failed_see_orders.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment was not completed. Your unpaid order is in your orders.'**
+  String get payment_failed_see_orders;
+
+  /// No description provided for @payment_page_load_error.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment page could not be loaded. Please try again.'**
+  String get payment_page_load_error;
 
   /// No description provided for @photo_permission_ucf.
   ///

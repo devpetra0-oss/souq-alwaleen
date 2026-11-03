@@ -216,6 +216,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get no_payment_method_is_added => 'لم يتم إضافة طريقة الدفع';
 
   @override
+  String get repayment_no_method_available =>
+      'لا تتوفر حاليًا أي وسيلة دفع إلكتروني لهذا الطلب. يرجى التواصل مع الدعم، أو إلغاء هذا الطلب وإعادة تقديمه.';
+
+  @override
   String get please_choose_one_option_to_pay => 'الرجاء اختيار خيار دفع واحد';
 
   @override
@@ -399,6 +403,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get payment_cancelled_ucf => 'تم إلغاء الدفع';
+
+  @override
+  String get payment_failed_cart_restored =>
+      'لم تكتمل عملية الدفع. تمت إعادة منتجاتك إلى سلة التسوق. الطلب غير المدفوع ما زال في طلباتك، ويمكنك إلغاؤه من هناك.';
+
+  @override
+  String get payment_failed_some_items_not_added =>
+      'تعذرت إعادة بعض المنتجات إلى السلة.';
+
+  @override
+  String get payment_failed_see_orders =>
+      'لم تكتمل عملية الدفع. الطلب غير المدفوع موجود في طلباتك.';
+
+  @override
+  String get payment_page_load_error =>
+      'تعذر تحميل صفحة الدفع. يرجى المحاولة مرة أخرى.';
 
   @override
   String get photo_permission_ucf => 'حتى الصور';

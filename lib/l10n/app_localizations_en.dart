@@ -216,6 +216,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get no_payment_method_is_added => 'No payment method is added';
 
   @override
+  String get repayment_no_method_available =>
+      'No online payment method is available for this order right now. Please contact support, or cancel this order and place it again.';
+
+  @override
   String get please_choose_one_option_to_pay =>
       'Please choose one option to pay';
 
@@ -399,6 +403,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payment_cancelled_ucf => 'Payment Cancelled';
+
+  @override
+  String get payment_failed_cart_restored =>
+      'Payment was not completed. Your items are back in your cart. The unpaid order is still in your orders, you can cancel it there.';
+
+  @override
+  String get payment_failed_some_items_not_added =>
+      'Some items could not be added back.';
+
+  @override
+  String get payment_failed_see_orders =>
+      'Payment was not completed. Your unpaid order is in your orders.';
+
+  @override
+  String get payment_page_load_error =>
+      'The payment page could not be loaded. Please try again.';
 
   @override
   String get photo_permission_ucf => 'Photo Permission';

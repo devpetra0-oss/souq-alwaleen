@@ -248,7 +248,10 @@ class _CheckoutState extends State<Checkout> {
   }
 
   onPopped(value) {
-    //  reset();
+    // Returning from a gateway: reload the summary (the cart may have been
+    // emptied by /order/store and then refilled by the restore flow).
+    debugPrint("[K1] checkout: returned from gateway, reloading summary");
+    if (!mounted) return;
     fetchAll();
   }
 
@@ -1023,6 +1026,19 @@ class _CheckoutState extends State<Checkout> {
           },
         ),
       );
+    } else if (!_isInitial &&
+        _paymentTypeList.isEmpty &&
+        widget.paymentFor == PaymentFor.OrderRePayment) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24.0),
+        child: Center(
+          child: Text(
+            AppLocalizations.of(context)!.repayment_no_method_available,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: MyTheme.font_grey, height: 1.5),
+          ),
+        ),
+      );
     } else if (!_isInitial && _paymentTypeList.isEmpty) {
       return SizedBox(
           height: 100,
@@ -1154,9 +1170,14 @@ class _CheckoutState extends State<Checkout> {
             style: TextStyle(
                 color: Colors.black, fontSize: 16, fontWeight: FontWeight.w600),
           ),
-          onPressed: () {
-            onPressPlaceOrderOrProceed();
-          },
+          // Disabled when re-paying an order and no payment method is available.
+          onPressed: (widget.paymentFor == PaymentFor.OrderRePayment &&
+                  !_isInitial &&
+                  _paymentTypeList.isEmpty)
+              ? null
+              : () {
+                  onPressPlaceOrderOrProceed();
+                },
         ),
       ),
     );
