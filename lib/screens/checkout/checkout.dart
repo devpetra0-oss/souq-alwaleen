@@ -10,6 +10,8 @@ import 'package:active_ecommerce_cms_demo_app/my_theme.dart';
 import 'package:active_ecommerce_cms_demo_app/repositories/cart_repository.dart';
 import 'package:active_ecommerce_cms_demo_app/repositories/coupon_repository.dart';
 import 'package:active_ecommerce_cms_demo_app/repositories/payment_repository.dart';
+import 'package:active_ecommerce_cms_demo_app/repositories/order_repository.dart';
+import 'package:active_ecommerce_cms_demo_app/data_model/order_detail_response.dart';
 import 'package:active_ecommerce_cms_demo_app/screens/orders/order_list.dart';
 import 'package:active_ecommerce_cms_demo_app/screens/payment_method_screen/amarpay_screen.dart';
 import 'package:active_ecommerce_cms_demo_app/screens/payment_method_screen/bkash_screen.dart';
@@ -81,6 +83,10 @@ class _CheckoutState extends State<Checkout> {
   String? _taxString = ". . .";
   String _shippingCostString = ". . .";
   String? _discountString = ". . .";
+  // Order data for the "see details" dialog when re-paying an existing order
+  // (the cart is empty then, so the cart summary would show zeros).
+  DetailedOrder? _repayOrder;
+  bool _repayOrderFailed = false;
   String _used_coupon_code = "";
   bool? _coupon_applied = false;
   late BuildContext loadingcontext;
@@ -685,7 +691,36 @@ class _CheckoutState extends State<Checkout> {
     );
   }
 
-  onPressDetails() {
+  Future<bool> _loadRepayOrder() async {
+    if (_repayOrder != null) return true;
+    try {
+      final res = await OrderRepository().getOrderDetails(id: widget.order_id);
+      if (res.detailed_orders != null && res.detailed_orders.isNotEmpty) {
+        _repayOrder = res.detailed_orders[0];
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  onPressDetails() async {
+    if (widget.paymentFor == PaymentFor.OrderRePayment) {
+      Loading.show(context);
+      final bool loaded = await _loadRepayOrder();
+      Loading.close();
+      if (!mounted) return;
+      if (!loaded) {
+        // Hide the link instead of showing zeros.
+        setState(() => _repayOrderFailed = true);
+        return;
+      }
+    }
+    final order = widget.paymentFor == PaymentFor.OrderRePayment ? _repayOrder : null;
+    final String subTotal = order != null ? (order.subtotal ?? '') : _subTotalString!;
+    final String tax = order != null ? (order.tax ?? '') : _taxString!;
+    final String shipping = order != null ? (order.shipping_cost ?? '') : _shippingCostString;
+    final String discount = order != null ? (order.coupon_discount ?? '') : _discountString!;
+    final String total = order != null ? (order.grand_total ?? '') : _totalString!;
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
@@ -705,13 +740,13 @@ class _CheckoutState extends State<Checkout> {
             mainAxisSize: MainAxisSize.min,
             children: [
               _priceDetailRow(AppLocalizations.of(context)!.subtotal_ucf,
-                  _formatCurrency(_subTotalString!)),
+                  _formatCurrency(subTotal)),
               _priceDetailRow(AppLocalizations.of(context)!.tax,
-                  _formatCurrency(_taxString!)),
+                  _formatCurrency(tax)),
               _priceDetailRow(AppLocalizations.of(context)!.shipping_cost_ucf,
-                  _formatCurrency(_shippingCostString)),
+                  _formatCurrency(shipping)),
               _priceDetailRow(AppLocalizations.of(context)!.discount_ucf,
-                  _formatDiscount(_discountString!),
+                  _formatDiscount(discount),
                   valueColor: MyTheme.delete_color),
               Divider(color: MyTheme.medium_grey, thickness: 1, height: 24),
               Padding(
@@ -728,7 +763,7 @@ class _CheckoutState extends State<Checkout> {
                       ),
                     ),
                     Text(
-                      _formatCurrency(_totalString!),
+                      _formatCurrency(total),
                       style: TextStyle(
                           color: MyTheme.golden,
                           fontSize: 18,
@@ -1147,7 +1182,8 @@ class _CheckoutState extends State<Checkout> {
               ),
             ),
             Visibility(
-              visible: widget.paymentFor != PaymentFor.ManualPayment,
+              visible: widget.paymentFor != PaymentFor.ManualPayment &&
+                  !_repayOrderFailed,
               child: Padding(
                 padding: const EdgeInsets.only(left: 8.0),
                 child: InkWell(

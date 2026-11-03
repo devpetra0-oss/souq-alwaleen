@@ -2168,7 +2168,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sub_total => 'Sub Total';
 
   @override
-  String get tax => 'Tax';
+  String get tax => 'الضريبة';
 
   @override
   String get total => 'Total';
