@@ -706,7 +706,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'الرجاء تسجيل الدخول لعرض الملف الشخصي';
 
   @override
-  String get notification_ucf => 'يلاحظ';
+  String get notification_ucf => 'الإشعارات';
 
   @override
   String get purchase_history_ucf => 'تاريخ الشراء';
@@ -718,13 +718,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get refund_requests_ucf => 'طلبات الاسترداد';
 
   @override
-  String get in_your_cart_all_lower => 'في عربة التسوق الخاصة بك';
+  String get in_your_cart_all_lower => 'في السلة';
 
   @override
   String get in_your_wishlist_all_lower => 'في قائمة أمنياتك';
 
   @override
-  String get your_ordered_all_lower => 'انا سألت';
+  String get your_ordered_all_lower => 'طلباتك';
 
   @override
   String get language_ucf => 'لغة';
@@ -2317,7 +2317,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get make_payment_ucf => 'Make Payment';
 
   @override
-  String get last_view_product_ucf => 'Last View Product';
+  String get last_view_product_ucf => 'آخر المنتجات المشاهدة';
 
   @override
   String get delete_selection => 'Delete Selection';

@@ -4,6 +4,8 @@ import 'dart:isolate';
 import 'dart:ui';
 
 import 'package:active_ecommerce_cms_demo_app/app_config.dart';
+import 'package:active_ecommerce_cms_demo_app/data_model/order_item_response.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:active_ecommerce_cms_demo_app/custom/box_decorations.dart';
 import 'package:active_ecommerce_cms_demo_app/custom/btn.dart';
 import 'package:active_ecommerce_cms_demo_app/custom/confirm_dialog.dart';
@@ -1268,6 +1270,27 @@ class _OrderDetailsState extends State<OrderDetails> {
     );
   }
 
+  // The API only returns the line total in "price", so the unit price is
+  // calculated as line total / quantity, keeping the server's symbol,
+  // position and number of decimals.
+  String _quantityTimesUnitPrice(OrderItem item) {
+    final int quantity = item.quantity ?? 0;
+    final String? linePrice = item.price;
+    if (quantity <= 0 || linePrice == null) return "${item.quantity ?? ''}";
+    final RegExpMatch? match =
+        RegExp(r"[0-9][0-9,]*(\.[0-9]+)?").firstMatch(linePrice);
+    if (match == null) return "$quantity";
+    final String numberText = match.group(0)!;
+    final double? total = double.tryParse(numberText.replaceAll(",", ""));
+    if (total == null) return "$quantity";
+    final int decimals = match.group(1) != null ? match.group(1)!.length - 1 : 0;
+    final String unit = numberText.contains(",")
+        ? NumberFormat.decimalPatternDigits(locale: "en", decimalDigits: decimals)
+            .format(total / quantity)
+        : (total / quantity).toStringAsFixed(decimals);
+    return "$quantity × ${convertPrice(linePrice.replaceFirst(numberText, unit))}";
+  }
+
   buildOrderedProductItemsCard(index) {
     return Container(
       child: Padding(
@@ -1301,36 +1324,31 @@ class _OrderDetailsState extends State<OrderDetails> {
                       style: TextStyle(color: MyTheme.font_grey),
                     ),
                   ),
+                  if (_orderedItemList[index].variation != null &&
+                      _orderedItemList[index].variation != "")
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8.0),
+                      child: Text(
+                        _orderedItemList[index].variation,
+                        style: TextStyle(
+                          color: MyTheme.font_grey,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8.0),
                     child: Row(
                       children: [
                         Text(
-                          "${_orderedItemList[index].quantity} x ",
+                          _quantityTimesUnitPrice(_orderedItemList[index]),
                           style: TextStyle(
                             color: MyTheme.font_grey,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        _orderedItemList[index].variation != "" &&
-                                _orderedItemList[index].variation != null
-                            ? Text(
-                              _orderedItemList[index].variation,
-                              style: TextStyle(
-                                color: MyTheme.font_grey,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            )
-                            : Text(
-                              "item",
-                              style: TextStyle(
-                                color: MyTheme.font_grey,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
                         Spacer(),
                         Text(
                           convertPrice(_orderedItemList[index].price),

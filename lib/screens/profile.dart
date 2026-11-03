@@ -708,7 +708,7 @@ class _ProfileState extends State<Profile> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Padding(
-              padding: const EdgeInsets.only(right: 24.0),
+              padding: const EdgeInsetsDirectional.only(end: 24.0),
               child: Image.asset(
                 img,
                 height: 16,
@@ -962,7 +962,7 @@ class _ProfileState extends State<Profile> {
               ),
               child: buildSettingAndAddonsHorizontalMenuItem(
                 "assets/notification.png",
-                "Notifications",
+                AppLocalizations.of(context)!.notification_ucf,
                 is_logged_in.$
                     ? () {
                   Navigator.push(
