@@ -19,13 +19,7 @@ class PaymentRestoreHelper {
     required double? checkoutTotal,
     int? combinedOrderId,
   }) async {
-    debugPrint("[K1] restore: entered, checkoutTotal=$checkoutTotal, "
-        "_running=$_running, mounted=${context.mounted}");
-    if (_running) {
-      debugPrint("[K1] restore: GUARD _running already true -> return "
-          "(no restore, no dialog, no pop)");
-      return;
-    }
+    if (_running) return; // guard against double calls
     _running = true;
 
     try {
@@ -35,17 +29,15 @@ class PaymentRestoreHelper {
       bool restoredSome = false;
       bool someFailed = false;
       try {
-        final int? orderId = await _findJustCreatedOrderId(checkoutTotal, combinedOrderId);
-        debugPrint("[K1] restore: matched orderId=$orderId");
+        final int? orderId =
+            await _findJustCreatedOrderId(checkoutTotal, combinedOrderId);
         if (orderId != null) {
           final response = await OrderRepository().reOrder(id: orderId);
-          debugPrint("[K1] restore: /re-order response "
-              "success=${response.successMsgs} failed=${response.failedMsgs}");
           restoredSome = (response.successMsgs ?? []).isNotEmpty;
           someFailed = (response.failedMsgs ?? []).isNotEmpty;
         }
-      } catch (e, st) {
-        debugPrint("[K1] restore: EXCEPTION $e\n$st");
+      } catch (_) {
+        // Fall through: no restore, the user is sent to Orders below.
       }
 
       final String message;
@@ -56,11 +48,8 @@ class PaymentRestoreHelper {
       } else {
         message = l10n.payment_failed_see_orders;
       }
-      debugPrint("[K1] restore: restoredSome=$restoredSome someFailed=$someFailed "
-          "message=\"$message\" mounted=${context.mounted}");
 
       if (context.mounted) {
-        debugPrint("[K1] restore: showing dialog");
         await showDialog(
           context: context,
           barrierDismissible: false,
@@ -74,16 +63,11 @@ class PaymentRestoreHelper {
             ],
           ),
         );
-        debugPrint("[K1] restore: dialog closed by user");
-      } else {
-        debugPrint("[K1] restore: context NOT mounted, dialog skipped");
       }
 
       // Replace everything above the first route (PayPal, checkout, shipping,
       // ...) so no stale screen built from the emptied cart stays in the stack.
       // A fresh Cart reloads its items, totals and the cart count badge.
-      debugPrint("[K1] restore: navigating to "
-          "${restoredSome ? 'Cart' : 'Orders'}, clearing stack to first route");
       if (restoredSome) {
         navigator.pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => Cart(has_bottomnav: false)),
@@ -108,49 +92,28 @@ class PaymentRestoreHelper {
     double? checkoutTotal,
     int? combinedOrderId,
   ) async {
-    if (checkoutTotal == null) {
-      debugPrint("[K1] match: checkoutTotal is null -> no match");
-      return null;
-    }
+    if (checkoutTotal == null) return null;
     final res = await OrderRepository().getOrderList(page: 1);
     final orders = res.orders;
-    debugPrint("[K1] match: order list returned ${orders?.length} orders");
     if (orders == null || orders.isEmpty) return null;
     final order = orders.first;
-    debugPrint("[K1] match: newest order id=${order.id} "
-        "total=${order.grand_total} payment=${order.payment_status} "
-        "delivery=${order.delivery_status} date=${order.date} "
-        "code=${order.code} payment_string=${order.payment_status_string} "
-        "delivery_string=${order.delivery_status_string} "
-        "combinedOrderId=$combinedOrderId "
-        "(id==combined: ${order.id == combinedOrderId})");
 
     // The server returns display strings ("Un-Paid", "Pending"), so compare
     // normalized values (lowercase, without "-", "_" or spaces).
-    final paid = _norm(order.payment_status);
-    final deliv = _norm(order.delivery_status);
-    debugPrint("[K1] match: normalized payment=$paid delivery=$deliv");
-    if (paid != "unpaid" || deliv != "pending") {
-      debugPrint("[K1] match: REJECT status not unpaid/pending");
+    if (_norm(order.payment_status) != "unpaid" ||
+        _norm(order.delivery_status) != "pending") {
       return null;
     }
-    if (_isDatedOtherDay(order.date)) {
-      debugPrint("[K1] match: REJECT date is not today");
-      return null;
-    }
+    if (_isDatedOtherDay(order.date)) return null;
 
     // "SAR31.60" / "SAR 1,234.50": drop thousand separators, take the number.
     final String? digits = RegExp(r'\d+(?:\.\d+)?')
         .firstMatch((order.grand_total ?? '').replaceAll(',', ''))
         ?.group(0);
     final double? orderTotal = digits == null ? null : double.tryParse(digits);
-    debugPrint("[K1] match: parsed orderTotal=$orderTotal vs "
-        "checkoutTotal=$checkoutTotal");
     if (orderTotal == null || (orderTotal - checkoutTotal).abs() > 0.01) {
-      debugPrint("[K1] match: REJECT total mismatch");
       return null;
     }
-    debugPrint("[K1] match: ACCEPT");
     return order.id;
   }
 

@@ -250,7 +250,6 @@ class _CheckoutState extends State<Checkout> {
   onPopped(value) {
     // Returning from a gateway: reload the summary (the cart may have been
     // emptied by /order/store and then refilled by the restore flow).
-    debugPrint("[K1] checkout: returned from gateway, reloading summary");
     if (!mounted) return;
     fetchAll();
   }

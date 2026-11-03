@@ -1,7 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show debugPrint;
-
 import 'package:active_ecommerce_cms_demo_app/app_config.dart';
 import 'package:active_ecommerce_cms_demo_app/data_model/bkash_begin_response.dart';
 import 'package:active_ecommerce_cms_demo_app/data_model/bkash_payment_process_response.dart';
@@ -50,8 +48,6 @@ class PaymentRepository {
         body: postBody,
         middleware: BannedUser());
 
-    debugPrint("[K1] RAW /order/store request=$postBody "
-        "status=${response.statusCode} body=${response.body}");
     return orderCreateResponseFromJson(response.body);
   }
 
@@ -67,8 +63,6 @@ class PaymentRepository {
       "App-Language": app_language.$!,
     });
 
-    debugPrint("[K1] RAW /paypal/payment/url request=$url "
-        "status=${response.statusCode} body=${response.body}");
     return paypalUrlResponseFromJson(response.body);
   }
 

@@ -46,18 +46,10 @@ class _PaypalScreenState extends State<PaypalScreen> {
 
   // /order/store already created the order and emptied the cart, so on a
   // failed or abandoned cart payment, refill the cart (once) and tell the user.
-  Future<void> _onPaymentNotCompleted([String source = "?"]) async {
-    debugPrint("[K1] paypal: NOT COMPLETED from=$source "
-        "_failureHandled=$_failureHandled isCart=$_isCartPayment "
-        "_order_init=$_order_init mounted=$mounted");
-    if (_failureHandled) {
-      debugPrint("[K1] paypal: already handled -> ignored");
-      return;
-    }
+  Future<void> _onPaymentNotCompleted() async {
+    if (_failureHandled) return;
     _failureHandled = true;
     if (!_isCartPayment || !_order_init) {
-      debugPrint("[K1] paypal: PLAIN POP, helper skipped "
-          "(not cart payment or order not created)");
       if (mounted) Navigator.of(context).pop();
       return;
     }
@@ -89,11 +81,7 @@ class _PaypalScreenState extends State<PaypalScreen> {
       widget.payment_method_key,
     );
 
-    debugPrint("[K1] paypal: order/store result=${orderCreateResponse.result} "
-        "combined_order_id=${orderCreateResponse.combined_order_id} "
-        "message=${orderCreateResponse.message}");
     if (orderCreateResponse.result == false) {
-      debugPrint("[K1] paypal: order/store FAILED -> plain pop, no restore");
       ToastComponent.showDialog(orderCreateResponse.message);
       Navigator.of(context).pop();
       return;
@@ -116,21 +104,18 @@ class _PaypalScreenState extends State<PaypalScreen> {
         widget.amount,
         widget.orderId,
       );
-    } catch (e) {
-      debugPrint("[K1] paypal: URL request EXCEPTION $e mounted=$mounted");
+    } catch (_) {
       if (!mounted) return;
       ToastComponent.showDialog(
         AppLocalizations.of(context)!.payment_page_load_error,
       );
-      await _onPaymentNotCompleted("url-exception");
+      await _onPaymentNotCompleted();
       return;
     }
 
-    debugPrint("[K1] paypal: URL response result=${paypalUrlResponse.result} "
-        "url=${paypalUrlResponse.url} message=${paypalUrlResponse.message}");
     if (paypalUrlResponse.result == false) {
       ToastComponent.showDialog(paypalUrlResponse.message ?? "");
-      await _onPaymentNotCompleted("url-result-false");
+      await _onPaymentNotCompleted();
       return;
     }
 
@@ -150,24 +135,20 @@ class _PaypalScreenState extends State<PaypalScreen> {
         NavigationDelegate(
           onWebResourceError: (error) {
             // Sub-resource errors (images, scripts) are not fatal.
-            debugPrint("[K1] paypal: web error mainFrame="
-                "${error.isForMainFrame} code=${error.errorCode} "
-                "desc=${error.description}");
             if (error.isForMainFrame != true) return;
             ToastComponent.showDialog(
               AppLocalizations.of(context)!.payment_page_load_error,
             );
-            _onPaymentNotCompleted("web-error");
+            _onPaymentNotCompleted();
           },
           onPageFinished: (page) {
-            debugPrint("[K1] paypal: page finished $page");
             if (page.contains("/paypal/payment/done")) {
               getData();
             } else if (page.contains("/paypal/payment/cancel")) {
               ToastComponent.showDialog(
                 AppLocalizations.of(context)!.payment_cancelled_ucf,
               );
-              _onPaymentNotCompleted("cancel-page");
+              _onPaymentNotCompleted();
               return;
             }
           },
@@ -185,14 +166,12 @@ class _PaypalScreenState extends State<PaypalScreen> {
       child: PopScope(
         canPop: !_isCartPayment || !_order_init,
         onPopInvokedWithResult: (didPop, result) {
-          debugPrint("[K1] paypal: pop invoked didPop=$didPop "
-              "_failureHandled=$_failureHandled");
           if (didPop) return;
           if (_failureHandled) {
             Navigator.of(context).pop();
             return;
           }
-          _onPaymentNotCompleted("back");
+          _onPaymentNotCompleted();
         },
         child: Scaffold(
           backgroundColor: Colors.white,
@@ -220,7 +199,7 @@ class _PaypalScreenState extends State<PaypalScreen> {
 
           if (responseJSON["result"] == false) {
             ToastComponent.showDialog(responseJSON["message"]);
-            _onPaymentNotCompleted("final-response-false");
+            _onPaymentNotCompleted();
           } else if (responseJSON["result"] == true) {
             _failureHandled = true; // paid: back must not trigger a restore
             ToastComponent.showDialog(responseJSON["message"]);
@@ -263,10 +242,9 @@ class _PaypalScreenState extends State<PaypalScreen> {
               );
             }
           }
-          } catch (e) {
+          } catch (_) {
             // Unreadable final response: treat as not completed.
-            debugPrint("[K1] paypal: final response unreadable: $e");
-            _onPaymentNotCompleted("final-response-exception");
+            _onPaymentNotCompleted();
           }
         });
   }
