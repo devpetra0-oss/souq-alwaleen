@@ -896,6 +896,12 @@ abstract class AppLocalizations {
   /// **'The payment page could not be loaded. Please try again.'**
   String get payment_page_load_error;
 
+  /// No description provided for @variant_load_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this option, please try again.'**
+  String get variant_load_error;
+
   /// No description provided for @photo_permission_ucf.
   ///
   /// In en, this message translates to:

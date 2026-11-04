@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:http/http.dart' as http;
+
 import 'package:active_ecommerce_cms_demo_app/app_config.dart';
 import 'package:active_ecommerce_cms_demo_app/data_model/cart_add_response.dart';
 import 'package:active_ecommerce_cms_demo_app/data_model/cart_count_response.dart';
@@ -7,15 +10,26 @@ import 'package:active_ecommerce_cms_demo_app/data_model/cart_delete_response.da
 import 'package:active_ecommerce_cms_demo_app/data_model/cart_process_response.dart';
 import 'package:active_ecommerce_cms_demo_app/data_model/cart_response.dart';
 import 'package:active_ecommerce_cms_demo_app/data_model/cart_summary_response.dart';
+import 'package:active_ecommerce_cms_demo_app/helpers/auth_helper.dart';
 import 'package:active_ecommerce_cms_demo_app/helpers/shared_value_helper.dart';
 import 'package:active_ecommerce_cms_demo_app/middlewares/banned_user.dart';
 import 'package:active_ecommerce_cms_demo_app/repositories/api-request.dart';
+
+// TEMPORARY [CART] debug helper: never prints the purchase code value, and
+// shows the identity (user_id / temp_user_id) used for the request.
+void _cartLog(String name, String url, String request, http.Response r) {
+  debugPrint("[CART] RAW $name url=$url "
+      "request=${request.replaceAll(AppConfig.purchase_code, '<hidden>')} "
+      "logged_in=${is_logged_in.$} guest_checkout=${guest_checkout_status.$} "
+      "status=${r.statusCode} body=${r.body}");
+}
 
 class CartRepository {
   // get cart list
   Future<dynamic> getCartResponseList(
     int? uid,
   ) async {
+    await AuthHelper().ensureUserReady();
     String url = ("${AppConfig.BASE_URL}/carts");
     String postBody;
 
@@ -34,11 +48,13 @@ class CartRepository {
         body: postBody,
         middleware: BannedUser());
 
+    _cartLog("/carts", url, postBody, response);
     return cartResponseFromJson(response.body);
   }
 
   // cart count
   Future<dynamic> getCartCount() async {
+    await AuthHelper().ensureUserReady();
     String postBody;
     if (guest_checkout_status.$ && !is_logged_in.$) {
       postBody = jsonEncode({"temp_user_id": temp_user_id.$});
@@ -58,6 +74,7 @@ class CartRepository {
       body: postBody,
     );
 
+    _cartLog("/cart-count", url, postBody, response);
     return cartCountResponseFromJson(response.body);
   }
 
@@ -104,6 +121,9 @@ class CartRepository {
   // cart add
   Future<dynamic> getCartAddResponse(
       int? id, String? variant, int? userId, int? quantity) async {
+    await AuthHelper().ensureUserReady();
+    // The id may have been refreshed while waiting; never send a stale 0.
+    if (is_logged_in.$ == true) userId = user_id.$;
     String postBody;
 
     if (guest_checkout_status.$ && !is_logged_in.$) {
@@ -137,10 +157,12 @@ class CartRepository {
       body: postBody,
       middleware: BannedUser(),
     );
+    _cartLog("/carts/add", url, postBody, response);
     return cartAddResponseFromJson(response.body);
   }
 
   Future<dynamic> getCartSummaryResponse() async {
+    await AuthHelper().ensureUserReady();
     String postBody;
 
     if (guest_checkout_status.$ && !is_logged_in.$) {
@@ -160,6 +182,7 @@ class CartRepository {
         },
         middleware: BannedUser());
 
+    _cartLog("/cart-summary", url, postBody, response);
     return cartSummaryResponseFromJson(response.body);
   }
 }

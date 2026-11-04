@@ -22,6 +22,8 @@ import '../../custom/toast_component.dart';
 import '../../data_model/product_details_response.dart';
 import '../../helpers/color_helper.dart';
 import '../../helpers/main_helpers.dart';
+import '../../custom/loading.dart';
+import '../../helpers/auth_helper.dart';
 import '../../helpers/shared_value_helper.dart';
 import '../../helpers/shimmer_helper.dart';
 import '../../helpers/system_config.dart';
@@ -89,6 +91,9 @@ class _ProductDetailsState extends State<ProductDetails>
   final _selectedChoices = [];
   var _choiceString = "";
   String? _variant = "";
+  bool _variantReady = false; // reply received for the current selection
+  bool _variantLoading = false;
+  int _variantReq = 0;
   String? _totalPrice = "...";
   var _singlePrice;
   var _singlePriceString;
@@ -284,33 +289,83 @@ class _ProductDetailsState extends State<ProductDetails>
         ? _colorList[_selectedColorIndex].toString().replaceAll("#", "")
         : "";
 
-    var variantResponse = await ProductRepository().getVariantWiseInfo(
-      slug: widget.slug,
-      color: colorString,
-      variants: _choiceString,
-      qty: _quantity,
-    );
-    _stock = variantResponse.variantData!.stock;
-    _stock_txt = variantResponse.variantData!.stockTxt;
-    if (_quantity! > _stock!) {
-      _quantity = _stock;
-    }
+    // Each call invalidates older in-flight calls, so only the reply for the
+    // current selection is applied.
+    final int reqId = ++_variantReq;
+    _variantReady = false;
+    _variantLoading = true;
+    if (mounted) setState(() {});
 
-    _variant = variantResponse.variantData!.variant;
-    _totalPrice = variantResponse.variantData!.price;
+    try {
+      var variantResponse = await ProductRepository().getVariantWiseInfo(
+        slug: widget.slug,
+        color: colorString,
+        variants: _choiceString,
+        qty: _quantity,
+      );
+      if (reqId != _variantReq || !mounted) return; // stale reply
+      final data = variantResponse.variantData;
+      if (data == null) throw Exception("variant data is null");
 
-    int pindex = 0;
-    _productDetails!.photos?.forEach((photo) {
-      if (photo.variant == _variant &&
-          variantResponse.variantData!.image != "") {
-        _currentImage = pindex;
-        _carouselController.jumpToPage(pindex);
+      _stock = data.stock;
+      _stock_txt = data.stockTxt;
+      if (_quantity! > _stock!) {
+        _quantity = _stock;
       }
-      pindex++;
-    });
-    setQuantity(_quantity);
-    setState(() {});
+
+      _variant = data.variant;
+      _totalPrice = data.price;
+      _updateSinglePriceFromVariant(data.price);
+
+      int pindex = 0;
+      _productDetails!.photos?.forEach((photo) {
+        if (photo.variant == _variant && data.image != "") {
+          _currentImage = pindex;
+          _carouselController.jumpToPage(pindex);
+        }
+        pindex++;
+      });
+      setQuantity(_quantity);
+      _variantReady = true;
+    } catch (_) {
+      if (reqId != _variantReq || !mounted) return;
+      _variantReady = false;
+      // Only products with options need the reply; others keep working.
+      if (_hasVariants) {
+        ToastComponent.showDialog(
+          AppLocalizations.of(context)!.variant_load_error,
+        );
+      }
+    }
+    _variantLoading = false;
+    if (mounted) setState(() {});
   }
+
+  // The variant reply gives the total for the chosen quantity; the big price
+  // at the top is per unit, so divide by the quantity and keep the format.
+  void _updateSinglePriceFromVariant(String? total) {
+    if (total == null || total.isEmpty) return;
+    final qty = (_quantity == null || _quantity! < 1) ? 1 : _quantity!;
+    if (qty == 1) {
+      _singlePriceString = total;
+      return;
+    }
+    final match = RegExp(r'\d[\d,]*(?:\.\d+)?').firstMatch(total);
+    final number = double.tryParse(match?.group(0)?.replaceAll(',', '') ?? '');
+    if (match == null || number == null) return;
+    _singlePriceString =
+        total.replaceRange(match.start, match.end, (number / qty).toStringAsFixed(2));
+  }
+
+  bool get _hasVariants =>
+      _productDetails != null &&
+      ((_productDetails!.choice_options?.isNotEmpty ?? false) ||
+          _colorList.isNotEmpty);
+
+  // Products with options must have the variant reply for the current
+  // selection; products without options keep working as before.
+  bool get _canAddToCart =>
+      !_hasVariants || (_variantReady && (_variant ?? "").isNotEmpty);
 
   reset() {
     restProductDetailValues();
@@ -322,6 +377,9 @@ class _ProductDetailsState extends State<ProductDetails>
     _topProducts.clear();
     _choiceString = "";
     _variant = "";
+    _variantReady = false;
+    _variantLoading = false;
+    _variantReq++; // drop any in-flight variant reply
     _selectedColorIndex = 0;
     _quantity = 1;
     _productDetailsFetched = false;
@@ -365,6 +423,17 @@ class _ProductDetailsState extends State<ProductDetails>
   }
 
   addToCart({mode, BuildContext? context, snackbar}) async {
+    // Wait for the saved login to be loaded/refreshed so we never send
+    // user_id 0; if there is no valid id the user ends up logged out and is
+    // sent to login below.
+    if (context != null &&
+        (AuthHelper.isSyncing || AuthHelper.hasInvalidUser)) {
+      Loading.show(context);
+      await AuthHelper().ensureUserReady();
+      Loading.close();
+      if (!mounted) return;
+    }
+
     // if (is_logged_in.$ == false) {
     //   // ToastComponent.showDialog(AppLocalizations.of(context).common_login_warning, context,
     //   //     gravity: Toast.center, duration: Toast.lengthLong);
@@ -378,6 +447,15 @@ class _ProductDetailsState extends State<ProductDetails>
         context?.go("/users/login");
         return;
       }
+    }
+
+    // Never send an empty variant for a product that has options.
+    if (_hasVariants && !_canAddToCart) {
+      ToastComponent.showDialog(
+        AppLocalizations.of(context!)!.variant_load_error,
+      );
+      if (!_variantLoading) fetchAndSetVariantWiseInfo(); // retry
+      return;
     }
 
     var cartAddResponse = await CartRepository().getCartAddResponse(
@@ -845,9 +923,14 @@ class _ProductDetailsState extends State<ProductDetails>
       ),
       backgroundColor: MyTheme.soft_accent_color,
       duration: const Duration(seconds: 3),
+      persist: false, // a snackbar with an action persists by default
+      // Keep "Added to cart" and "SHOW CART" on one short row.
+      actionOverflowThreshold: 1.0,
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
       action: SnackBarAction(
         label: AppLocalizations.of(context)!.show_cart_all_capital,
         onPressed: () {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -2302,26 +2385,34 @@ class _ProductDetailsState extends State<ProductDetails>
           label: '',
           icon: InkWell(
             borderRadius: BorderRadius.circular(14.0),
-            onTap: () {
-              onPressAddToCart(context, addedToCartSnackbar);
-            },
-            child: Container(
-              margin: EdgeInsets.only(left: 23, right: 14),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14.0),
-                color: Colors.white,
-                border: Border.all(color: MyTheme.accent_color, width: 1.5),
-              ),
-              height: 54,
-              child: Center(
-                child: Text(
-                  AppLocalizations.of(context)!.add_to_cart_ucf,
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.2,
-                  ),
+            onTap: _variantLoading
+                ? null
+                : () {
+                    // Not ready (failed reply): retry instead of adding.
+                    onPressAddToCart(context, addedToCartSnackbar);
+                  },
+            child: Opacity(
+              opacity: _canAddToCart ? 1.0 : 0.5,
+              child: Container(
+                margin: EdgeInsets.only(left: 23, right: 14),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14.0),
+                  color: Colors.white,
+                  border: Border.all(color: MyTheme.accent_color, width: 1.5),
+                ),
+                height: 54,
+                child: Center(
+                  child: _variantLoading
+                      ? _buildButtonSpinner()
+                      : Text(
+                          AppLocalizations.of(context)!.add_to_cart_ucf,
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
                 ),
               ),
             ),
@@ -2331,10 +2422,14 @@ class _ProductDetailsState extends State<ProductDetails>
           label: "",
           icon: InkWell(
             borderRadius: BorderRadius.circular(14.0),
-            onTap: () {
-              onPressBuyNow(context);
-            },
-            child: Container(
+            onTap: _variantLoading
+                ? null
+                : () {
+                    onPressBuyNow(context);
+                  },
+            child: Opacity(
+              opacity: _canAddToCart ? 1.0 : 0.5,
+              child: Container(
               margin: EdgeInsets.only(left: 14, right: 23),
               height: 54,
               decoration: BoxDecoration(
@@ -2350,22 +2445,31 @@ class _ProductDetailsState extends State<ProductDetails>
                 ],
               ),
               child: Center(
-                child: Text(
-                  AppLocalizations.of(context)!.buy_now_ucf,
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.2,
-                  ),
-                ),
+                child: _variantLoading
+                    ? _buildButtonSpinner()
+                    : Text(
+                        AppLocalizations.of(context)!.buy_now_ucf,
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
               ),
+            ),
             ),
           ),
         ),
       ],
     );
   }
+
+  Widget _buildButtonSpinner() => const SizedBox(
+        height: 22,
+        width: 22,
+        child: CircularProgressIndicator(strokeWidth: 2.5),
+      );
 
   buildRatingAndWishButtonRow() {
     return Row(

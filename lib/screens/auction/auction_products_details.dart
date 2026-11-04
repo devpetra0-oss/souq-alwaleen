@@ -617,9 +617,14 @@ class _AuctionProductsDetailsState extends State<AuctionProductsDetails>
       ),
       backgroundColor: MyTheme.soft_accent_color,
       duration: const Duration(seconds: 3),
+      persist: false, // a snackbar with an action persists by default
+      // Keep "Added to cart" and "SHOW CART" on one short row.
+      actionOverflowThreshold: 1.0,
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
       action: SnackBarAction(
         label: AppLocalizations.of(context)!.show_cart_all_capital,
         onPressed: () {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
           Navigator.push(
             context,
             MaterialPageRoute(

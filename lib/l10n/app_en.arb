@@ -135,6 +135,7 @@
   "payment_failed_some_items_not_added": "Some items could not be added back.",
   "payment_failed_see_orders": "Payment was not completed. Your unpaid order is in your orders.",
   "payment_page_load_error": "The payment page could not be loaded. Please try again.",
+  "variant_load_error": "Couldn't load this option, please try again.",
   "photo_permission_ucf": "Photo Permission",
   "this_app_needs_permission": "This app needs permission",
   "deny_ucf": "Deny",

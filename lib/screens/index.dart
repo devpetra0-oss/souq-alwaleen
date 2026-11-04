@@ -20,9 +20,8 @@ class Index extends StatefulWidget {
 
 class _IndexState extends State<Index> {
   Future<String?> getSharedValueHelperData() async {
-    access_token.load().whenComplete(() {
-      AuthHelper().fetch_and_set();
-    });
+    // Loads access_token, is_logged_in and user_id, then refreshes them.
+    AuthHelper().loadSavedUserAndRefresh();
     AddonsHelper().setAddonsData();
     BusinessSettingHelper().setBusinessSettingData();
     await Future.wait([

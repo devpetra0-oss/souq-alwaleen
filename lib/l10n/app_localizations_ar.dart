@@ -421,6 +421,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذر تحميل صفحة الدفع. يرجى المحاولة مرة أخرى.';
 
   @override
+  String get variant_load_error =>
+      'تعذر تحميل هذا الخيار، يرجى المحاولة مرة أخرى.';
+
+  @override
   String get photo_permission_ucf => 'حتى الصور';
 
   @override

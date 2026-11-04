@@ -421,6 +421,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The payment page could not be loaded. Please try again.';
 
   @override
+  String get variant_load_error =>
+      'Couldn\'t load this option, please try again.';
+
+  @override
   String get photo_permission_ucf => 'Photo Permission';
 
   @override
