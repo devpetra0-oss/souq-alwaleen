@@ -231,9 +231,6 @@ class DigitalProductCard extends StatefulWidget {
 class _DigitalProductCardState extends State<DigitalProductCard> {
   @override
   Widget build(BuildContext context) {
-    debugPrint(
-      'Wholesale status: ${widget.isWholesale}',
-    ); // Debug print to check wholesale status
     return InkWell(
       onTap: () {
         Navigator.push(

@@ -46,13 +46,9 @@ class _CartState extends State<Cart> {
   }
 
   Future<void> _fetchRecommendations() async {
-    debugPrint('CART_REC_DEBUG is_logged_in=${is_logged_in.$}');
     if (is_logged_in.$ == true) {
       try {
         final response = await ProductRepository().lastViewProduct();
-        debugPrint(
-          'CART_REC_DEBUG lastViewProduct products=${response.products?.length}',
-        );
         if (response.products != null && response.products!.isNotEmpty) {
           if (mounted) {
             setState(() {
@@ -61,24 +57,17 @@ class _CartState extends State<Cart> {
           }
           return;
         }
-      } catch (e, st) {
-        debugPrint('CART_REC_DEBUG lastViewProduct EXCEPTION: $e\n$st');
-      }
+      } catch (_) {}
     }
 
     try {
       final response = await ProductRepository().getBestSellingProducts();
-      debugPrint(
-        'CART_REC_DEBUG getBestSellingProducts products=${response.products?.length}',
-      );
       if (response.products != null && response.products!.isNotEmpty && mounted) {
         setState(() {
           _recommendedProducts = response.products!.take(5).toList();
         });
       }
-    } catch (e, st) {
-      debugPrint('CART_REC_DEBUG getBestSellingProducts EXCEPTION: $e\n$st');
-    }
+    } catch (_) {}
   }
 
   @override
@@ -324,9 +313,6 @@ class _CartState extends State<Cart> {
   }
 
   Widget buildRecommendationsSection() {
-    debugPrint(
-      'CART_REC_DEBUG buildRecommendationsSection count=${_recommendedProducts.length}',
-    );
     if (_recommendedProducts.isEmpty) return const SizedBox.shrink();
 
     return Column(

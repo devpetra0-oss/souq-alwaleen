@@ -1,7 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show debugPrint;
-import 'package:http/http.dart' as http;
 
 import 'package:active_ecommerce_cms_demo_app/app_config.dart';
 import 'package:active_ecommerce_cms_demo_app/data_model/cart_add_response.dart';
@@ -14,15 +12,6 @@ import 'package:active_ecommerce_cms_demo_app/helpers/auth_helper.dart';
 import 'package:active_ecommerce_cms_demo_app/helpers/shared_value_helper.dart';
 import 'package:active_ecommerce_cms_demo_app/middlewares/banned_user.dart';
 import 'package:active_ecommerce_cms_demo_app/repositories/api-request.dart';
-
-// TEMPORARY [CART] debug helper: never prints the purchase code value, and
-// shows the identity (user_id / temp_user_id) used for the request.
-void _cartLog(String name, String url, String request, http.Response r) {
-  debugPrint("[CART] RAW $name url=$url "
-      "request=${request.replaceAll(AppConfig.purchase_code, '<hidden>')} "
-      "logged_in=${is_logged_in.$} guest_checkout=${guest_checkout_status.$} "
-      "status=${r.statusCode} body=${r.body}");
-}
 
 class CartRepository {
   // get cart list
@@ -48,7 +37,6 @@ class CartRepository {
         body: postBody,
         middleware: BannedUser());
 
-    _cartLog("/carts", url, postBody, response);
     return cartResponseFromJson(response.body);
   }
 
@@ -74,7 +62,6 @@ class CartRepository {
       body: postBody,
     );
 
-    _cartLog("/cart-count", url, postBody, response);
     return cartCountResponseFromJson(response.body);
   }
 
@@ -157,7 +144,6 @@ class CartRepository {
       body: postBody,
       middleware: BannedUser(),
     );
-    _cartLog("/carts/add", url, postBody, response);
     return cartAddResponseFromJson(response.body);
   }
 
@@ -182,7 +168,6 @@ class CartRepository {
         },
         middleware: BannedUser());
 
-    _cartLog("/cart-summary", url, postBody, response);
     return cartSummaryResponseFromJson(response.body);
   }
 }

@@ -1,6 +1,5 @@
 import 'package:active_ecommerce_cms_demo_app/helpers/system_config.dart';
 import 'package:active_ecommerce_cms_demo_app/repositories/auth_repository.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../data_model/login_response.dart';
 import 'shared_value_helper.dart';
@@ -90,19 +89,13 @@ class AuthHelper {
   Future<void> _fetchAndSet() async {
     try {
       var userByTokenResponse = await AuthRepository().getUserByTokenResponse();
-      debugPrint("[CART] auth/info result=${userByTokenResponse.result} "
-          "user.id=${userByTokenResponse.user?.id}");
       if (userByTokenResponse.result == true) {
         setUserData(userByTokenResponse);
-        debugPrint("[CART] user_id set to ${user_id.$} "
-            "is_logged_in=${is_logged_in.$}");
       } else {
         clearUserData();
-        debugPrint("[CART] auth/info not valid -> logged out");
       }
     } catch (e) {
       // Network/parse failure: keep the saved values.
-      debugPrint("[CART] auth/info FAILED: $e");
     }
   }
 
@@ -119,7 +112,6 @@ class AuthHelper {
     if (hasInvalidUser) {
       await fetch_and_set();
       if (hasInvalidUser) {
-        debugPrint("[CART] logged in without a valid user_id -> logging out");
         clearUserData();
       }
     }
