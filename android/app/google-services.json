@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "693085482006",
-    "project_id": "activeecommerce-46c57",
-    "storage_bucket": "activeecommerce-46c57.firebasestorage.app"
+    "project_number": "363052063347",
+    "project_id": "test-262bb",
+    "storage_bucket": "test-262bb.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:693085482006:android:f3bc268da177642c615937",
+        "mobilesdk_app_id": "1:363052063347:android:406444e52aca5b38e16806",
         "android_client_info": {
-          "package_name": "com.activeitzone.activeecommercecmsdemoapp"
+          "package_name": "com.petra.souqalawaleen"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyB59PXmZntxH7eRbgAnhJIZ5fOAz8bB4TY"
+          "current_key": "AIzaSyBd0nJplqbnF0O_Mlet0JdXLoWpIubkZMI"
         }
       ],
       "services": {
