@@ -561,8 +561,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get all_products_ucf => 'All Products';
 
   @override
-  String get search_in_active_ecommerce_cms =>
-      'Search In Active eCommerce CMS...';
+  String get search_in_active_ecommerce_cms => 'Search In Souq Awaleen CMS...';
 
   @override
   String get no_carousel_image_found => 'No carousel image found';

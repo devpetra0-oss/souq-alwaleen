@@ -4,8 +4,7 @@ class AppConfig {
   //configure this
   static String copyright_text =
       "@ ActiveItZone $this_year"; //this shows in the splash screen
-  static String app_name =
-      "Active eCommerce CMS Demo"; //this shows in the splash screen
+  static String app_name = "Souq Awaleen CMS"; //this shows in the splash screen
   static String search_bar_text =
       "Find your products"; //this will show in app Search bar.
   static String purchase_code =
@@ -18,8 +17,10 @@ class AppConfig {
   static String mobile_app_code = "en";
   static bool app_language_rtl = false;
   //configure this
-  static const bool HTTPS = true; //if you are using localhost , set this to false
-  static const DOMAIN_PATH = "souqalawaleen.com";//use only domain name without http:// or https://
+  static const bool HTTPS =
+      true; //if you are using localhost , set this to false
+  static const DOMAIN_PATH =
+      "souqalawaleen.com"; //use only domain name without http:// or https://
   //do not configure these below
   static const String API_ENDPATH = "api/v2";
   static const String PROTOCOL = HTTPS ? "https://" : "http://";
