@@ -34,12 +34,22 @@
 
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:theme="@style/LaunchTheme" android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode" android:hardwareAccelerated="true" android:windowSoftInputMode="adjustResize">
             <meta-data android:name="flutter_deeplinking_enabled" android:value="true"/>
+            <!-- Android App Links: only app-supported pages open the app.
+                 The homepage and all other pages (admin, seller, password reset, ...) stay in the browser.
+                 Both hosts must serve /.well-known/assetlinks.json. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="http" android:host="developers.activeitzone.com"/>
                 <data android:scheme="https"/>
+                <data android:host="souqalawaleen.com"/>
+                <data android:host="www.souqalawaleen.com"/>
+                <data android:pathPrefix="/product/"/>
+                <data android:pathPrefix="/category/"/>
+                <data android:pathPrefix="/brand/"/>
+                <data android:pathPrefix="/shop/"/>
+                <data android:pathPrefix="/flash-deal/"/>
+                <data android:path="/cart"/>
             </intent-filter>
             <meta-data android:name="io.flutter.embedding.android.NormalTheme" android:resource="@style/NormalTheme"/>
             <meta-data android:name="io.flutter.embedding.android.SplashScreenDrawable" android:resource="@drawable/launch_background"/>
