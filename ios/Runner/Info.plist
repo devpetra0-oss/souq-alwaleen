@@ -37,7 +37,6 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>com.googleusercontent.apps.620463100599-ddb91en0ain1g4lim7ub25ced6lm6flr</string>
-				<string>fb</string>
 			</array>
 		</dict>
 	</array>
@@ -50,15 +49,6 @@
 
 	<key>FDMaximumConcurrentTasks</key>
 	<integer>5</integer>
-
-	<key>FacebookAppID</key>
-    <string></string>
-
-    <key>FacebookClientToken</key>
-    <string></string>
-
-    <key>FacebookDisplayName</key>
-    <string>Souq Awaleen</string>
 
 	<key>LSApplicationCategoryType</key>
 	<string></string>
