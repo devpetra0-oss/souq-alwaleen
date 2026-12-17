@@ -119,11 +119,10 @@ jobs:
           echo "PROFILE_NAME=$PROFILE_NAME" >> "$GITHUB_ENV"
 
           plutil -replace signingStyle -string manual ios/ExportOptions.plist
-          plutil -replace provisioningProfiles -json "{\"com.petra.arabicfx\": \"$PROFILE_NAME\"}" ios/ExportOptions.plist
+          plutil -replace provisioningProfiles -json "{\"com.petra.souqalawaleen\": \"$PROFILE_NAME\"}" ios/ExportOptions.plist
 
-          # Scope the provisioning profile to the Runner app target only — library/
-          # framework targets (Pods, SPM packages) can't carry a profile at all.
-          sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = com.petra.arabicfx;/PRODUCT_BUNDLE_IDENTIFIER = com.petra.arabicfx;\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = \"$PROFILE_NAME\";/" ios/Runner.xcodeproj/project.pbxproj
+          # The Runner target's PROVISIONING_PROFILE_SPECIFIER is already committed
+          # in project.pbxproj (set via Xcode), so no pbxproj patching is needed here.
 
       # 10. Build signed IPA
       - name: Build iOS IPA
