@@ -197,7 +197,7 @@ class _LoginState extends State<Login> {
           userData['name'].toString(),
           userData['email'].toString(),
           userData['id'].toString(),
-          access_token: facebookLogin.accessToken!.tokenString,
+          access_token: facebookLogin.accessToken!.token,
         );
         // print("..........................${loginResponse.toString()}");
         if (loginResponse.result == false) {
